@@ -15,7 +15,7 @@ Copiou os arquivos para o servidor, está no ar.
 │  index.html      a busca            → servida em  /
 │  acordao.html    um acórdão         → servida em  /acordao/{id}
 │  .htaccess       as duas rotas acima, para Apache
-│  assets/         CSS e JS das duas páginas + Bootstrap vendorizado
+│  assets/         CSS e JS das páginas (sem Bootstrap, sem Font Awesome)
 │  public/         logos
 │  bff/            o intermediário que guarda a chave e assina (PHP)
 │
@@ -119,19 +119,25 @@ virar 404 — mas é só leitura: o endereço que ela gera é o limpo.
 
 Nas duas páginas:
 
-- **remova** `<link rel="stylesheet" href="assets/vendor/bootstrap.min.css">`
-  — o portal já carrega Bootstrap 5.3.3, e duas cópias brigam entre si.
-  Mantenha `assets/css/jurisprudencia.css`, que só traz o que o Bootstrap
-  não dá;
-- Font Awesome 5.12 e as fontes Montserrat/Roboto o portal já carrega;
+- a folha é uma só, `assets/css/oab.css`, e **não depende de Bootstrap**: toda
+  regra fica sob `.oabj` (os tokens, sob o `<html data-tema>`), então ela convive
+  com o Bootstrap 5.3.3 do portal sem as duas brigarem. Ao embutir, ponha a
+  classe `oabj` no elemento que envolve a página;
+- os ícones são SVG desenhados no próprio código (`assets/js/icones.js`), sem
+  Font Awesome; as fontes (Source Serif 4, Public Sans, IBM Plex Mono) vêm
+  do Google Fonts pelo `<link>` do `<head>`;
+- o tema (claro, papel, escuro) e o tamanho da letra do acórdão ficam no
+  `localStorage` (`oabjus-tema`, `oabjus-letra`): só essas duas palavras,
+  nada da pessoa nem da busca. O script pequeno do `<head>` aplica o tema
+  antes de pintar; leve-o junto;
 - `assets/` e `public/` são referenciados por **caminho relativo** — mudou a
   página de pasta, ou os arquivos vão junto, ou os caminhos viram absolutos;
 - o JavaScript é **módulo ES** (`<script type="module">`); se o portal tiver
   CSP, `script-src` precisa admitir os arquivos de `assets/js/`.
 
-As cores vêm do CSS de produção da própria OAB-ES: `#274364` (o navy do
-portal) e `#d02015` (o vermelho institucional), em variáveis no topo de
-`assets/css/jurisprudencia.css`.
+As cores são as da OAB: o azul Pantone 301 C (`#0B3D73`), o vermelho da
+marca (`#C42529`) e as faixas da bandeira do Espírito Santo, em variáveis no
+topo de `assets/css/oab.css`, uma vez por tema.
 
 ---
 
@@ -182,7 +188,9 @@ contagens do acervo.
 
 | para mudar | mexa em |
 |---|---|
-| cor, espaçamento, tamanho | `assets/css/jurisprudencia.css` — variáveis no topo |
+| cor, espaçamento, tamanho | `assets/css/oab.css` — variáveis no topo, por tema |
+| os temas e o tamanho da letra | `assets/js/tema.js` |
+| um ícone | `assets/js/icones.js` |
 | texto de rótulo ou aviso | `index.html` e `assets/js/jurisprudencia.js` |
 | endereço do BFF | a `<meta name="oabjus-bff">` no `<head>` das duas páginas |
 | as rotas limpas | `.htaccess` da raiz (Apache) e `vercel.json` (protótipo) |

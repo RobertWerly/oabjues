@@ -67,11 +67,11 @@ export function comBusca(select, { placeholder = "Buscar…" } = {}) {
     select.tabIndex = -1;
 
     caixa.insertAdjacentHTML("beforeend", `
-      <button type="button" class="form-select seletor-gatilho" aria-haspopup="listbox" aria-expanded="false">
+      <button type="button" class="entrada seletor-gatilho" aria-haspopup="listbox" aria-expanded="false">
         <span class="seletor-valor"></span>
       </button>
       <div class="seletor-painel" hidden>
-        <input type="text" class="form-control seletor-busca" autocomplete="off" spellcheck="false">
+        <input type="text" class="entrada seletor-busca" autocomplete="off" spellcheck="false">
         <ul class="seletor-lista" role="listbox"></ul>
         <p class="seletor-vazio" hidden>Nada encontrado</p>
       </div>`);

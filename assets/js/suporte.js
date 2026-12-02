@@ -26,6 +26,7 @@
 // qualquer número de assuntos.
 // ============================================================================
 import { JUES, emailComContexto } from "./jues.js";
+import { icone } from "./icones.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -229,7 +230,7 @@ function IR(chave, rotuloClicado) {
         ? emailComContexto("Suporte — busca de jurisprudência", corpoDoContexto())
         : destino.url;
       if (!destino.mail) { a.target = "_blank"; a.rel = "noopener"; }
-      a.innerHTML = `${rotulo} <i class="fas fa-external-link-alt" aria-hidden="true"></i>`;
+      a.innerHTML = `${rotulo} ${icone(destino.mail ? "email" : "externo")}`;
       cx.appendChild(a);
     }
   }

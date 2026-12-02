@@ -1,111 +1,82 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-tema="claro">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Suporte — Busca de jurisprudência OAB/ES</title>
-<meta name="description" content="Ajuda para a busca de jurisprudência criminal da OAB/ES: identificação, resultados e contato com o time do JUES.">
-
-<!-- Mesmas dependências da busca, pelos mesmos motivos. Bootstrap vendorizado
-     (a página abre offline e não depende de terceiro no ar). -->
-<link rel="stylesheet" href="/assets/vendor/bootstrap.min.css">
-<link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.12.0/css/all.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Montserrat:400,600,700|Roboto:300,400,500,700&display=swap">
-<link rel="stylesheet" href="/assets/css/jurisprudencia.css">
+<meta name="description" content="Ajuda com a busca de jurisprudência criminal da OAB/ES: inscrição, acórdãos e contato com o atendimento.">
+<script>try{var t=localStorage.getItem("oabjus-tema");if(t)document.documentElement.dataset.tema=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=Public+Sans:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<link rel="stylesheet" href="/assets/css/oab.css">
 <link rel="icon" href="/public/logos/favicon.png" sizes="any">
 <link rel="apple-touch-icon" href="/public/logos/apple-touch-icon.png">
 </head>
-<body>
+<body class="oabj">
 
-<header class="barra-topo sticky-top">
-  <div class="container-lg d-flex align-items-center justify-content-between" style="height:56px">
-    <div class="d-flex align-items-center gap-2 text-white">
-      <i class="fas fa-life-ring" style="color:#f08a80"></i>
-      <span class="titulo fonte-titulo">Suporte</span>
-    </div>
-    <a href="/" class="link-voltar">
-      <i class="fas fa-arrow-left me-1" aria-hidden="true"></i>Voltar à busca
+<header class="topo">
+  <div class="moldura">
+    <a class="marca" href="/" aria-label="Busca de jurisprudência criminal da OAB/ES, início">
+      <span class="marca-oab"><img src="/public/logos/oab.png" alt="" width="105" height="42"><span>Espírito Santo</span></span>
+      <span class="marca-titulo"><b>Jurisprudência criminal</b><small>OAB/ES em parceria com o JUES</small></span>
     </a>
+    <div class="topo-acoes">
+      <a class="topo-link" href="/"><span data-icone="busca"></span><span>Voltar à busca</span></a>
+      <div class="temas" role="group" aria-label="Tema da página"></div>
+    </div>
   </div>
 </header>
 
-<main class="container-lg py-4">
+<main class="pagina moldura">
+  <h1 class="titulo-pagina">Suporte</h1>
+  <p class="lead">Respostas prontas para os casos mais comuns. Se não resolver, fale com uma pessoa do time.</p>
 
-  <div class="d-flex align-items-center gap-3 flex-wrap mb-3">
-    <div class="d-flex align-items-center gap-2">
-      <img src="/public/logos/jues.png" alt="JUES" class="logo-parceria" width="36" height="36">
-      <span class="logo-x">✕</span>
-      <span class="marca-oab" role="img" aria-label="OAB Espírito Santo">
-        <img src="/public/logos/oab.png" alt="" class="logo-oab" width="105" height="42">
-        <span class="sigla-es"><span class="barra">/</span>ES</span>
-      </span>
-    </div>
-    <span class="selo-parceria">JUES × OAB/ES — Parceria oficial</span>
-  </div>
-
-  <div class="row g-3">
-    <div class="col-12 col-lg-8">
-      <section class="painel p-0 chat" aria-label="Atendimento">
-        <div class="chat-topo">
-          <span class="chat-ponto" aria-hidden="true"></span>
-          <div>
-            <strong>Atendimento da busca</strong>
-            <!-- Dito na cara: é roteiro, não gente digitando. Um chat que
-                 finge atendente ao vivo é o motivo de as pessoas
-                 desconfiarem de chat de suporte. -->
-            <span class="chat-sub">respostas prontas · atendente humano em um clique</span>
-          </div>
-          <button type="button" id="recomecar" class="btn btn-sm btn-outline-secondary ms-auto">
-            <i class="fas fa-redo me-1" aria-hidden="true"></i>Recomeçar
-          </button>
+  <div class="suporte-grade">
+    <section class="chat" aria-label="Atendimento">
+      <div class="chat-topo">
+        <div>
+          <!-- Dito na cara: é roteiro, não gente digitando. -->
+          <strong>Atendimento da busca</strong>
+          <small>Respostas prontas; uma pessoa do time a um clique</small>
         </div>
+        <button type="button" id="recomecar" class="botao botao-texto botao-pequeno"><span data-icone="recomecar"></span> Recomeçar</button>
+      </div>
+      <!-- aria-live: quem usa leitor de tela ouve a resposta nova sem caçar onde ela apareceu. -->
+      <ul class="conversa" id="conversa" aria-live="polite" aria-atomic="false"></ul>
+      <div class="opcoes" id="opcoes"></div>
+    </section>
 
-        <!-- `aria-live="polite"`: quem usa leitor de tela ouve a resposta
-             nova sem precisar caçar onde ela apareceu. -->
-        <ul class="conversa" id="conversa" aria-live="polite" aria-atomic="false"></ul>
-
-        <div class="opcoes" id="opcoes"></div>
+    <aside class="lateral">
+      <section aria-labelledby="titulo-canais">
+        <h2 id="titulo-canais">Prefere ir direto?</h2>
+        <div class="canais">
+          <a class="canal" id="canal-whatsapp" href="#" target="_blank" rel="noopener"><span data-icone="mensagem"></span><span>WhatsApp<small>Time do JUES</small></span></a>
+          <a class="canal" id="canal-email" href="#"><span data-icone="email"></span><span>E-mail<small>contato@jurimetria.es</small></span></a>
+          <a class="canal" id="canal-instagram" href="#" target="_blank" rel="noopener"><span data-icone="instagram"></span><span>Instagram<small>@jurimetriaes</small></span></a>
+        </div>
       </section>
-    </div>
-
-    <div class="col-12 col-lg-4">
-      <section class="painel p-3 mb-3" aria-label="Canais diretos">
-        <h2 class="titulo-lateral">Prefere ir direto?</h2>
-        <a class="canal" id="canal-whatsapp" href="#" target="_blank" rel="noopener">
-          <i class="fab fa-whatsapp" aria-hidden="true"></i>
-          <span><strong>WhatsApp</strong><br>time do JUES</span>
-        </a>
-        <a class="canal" id="canal-email" href="#">
-          <i class="far fa-envelope" aria-hidden="true"></i>
-          <span><strong>E-mail</strong><br>contato@jurimetria.es</span>
-        </a>
-        <a class="canal" id="canal-instagram" href="#" target="_blank" rel="noopener">
-          <i class="fab fa-instagram" aria-hidden="true"></i>
-          <span><strong>Instagram</strong><br>@jurimetriaes</span>
-        </a>
+      <section class="lateral-jues" aria-labelledby="titulo-jues">
+        <h2 id="titulo-jues">O que existe além desta busca</h2>
+        <p>Esta página serve o texto do tribunal. Taxa de concessão, perfil de cada desembargador, tese e estatística estão no JUES, com a mesma base.</p>
+        <a class="botao botao-principal" id="cta-jues" href="#" target="_blank" rel="noopener">Criar conta no JUES</a>
+        <small>Advogado inscrito na OAB/ES tem 15 dias de acesso integral.</small>
       </section>
-
-      <section class="painel painel-jues p-3" aria-label="JUES">
-        <h2 class="titulo-lateral">O que existe além desta busca</h2>
-        <p class="mb-2" style="font-size:.85rem;color:var(--oab-texto-2)">
-          Esta página serve o <strong>texto do tribunal</strong>. Taxa de
-          concessão, perfil de cada desembargador, tese e estatística são o
-          JUES — mesma base, com a análise em cima.
-        </p>
-        <a class="btn btn-jues w-100" id="cta-jues" href="#" target="_blank" rel="noopener">
-          <i class="fas fa-arrow-right me-2" aria-hidden="true"></i>Criar conta no JUES
-        </a>
-        <p class="mt-2 mb-0" style="font-size:.78rem;color:var(--oab-texto-3)">
-          Advogado inscrito na OAB/ES tem 15 dias de acesso integral.
-        </p>
-      </section>
-    </div>
+    </aside>
   </div>
 </main>
 
+<footer class="rodape">
+  <div class="moldura">
+    <span>Acervo do Tribunal de Justiça do Espírito Santo. Os acórdãos são reproduzidos como o tribunal publicou.</span>
+    <nav aria-label="Rodapé"><a href="/">Busca</a><a href="/suporte">Suporte</a><a href="/privacidade">Privacidade</a></nav>
+  </div>
+</footer>
+
+<script type="module" src="/assets/js/tema.js"></script>
 <script type="module">
-  // Os links da barra lateral saem do mesmo módulo que o chat usa — nenhuma
-  // URL do JUES escrita duas vezes.
+  // Os links da lateral saem do mesmo módulo que o chat usa: nenhuma URL do
+  // JUES escrita duas vezes.
   import { JUES, emailComContexto } from "/assets/js/jues.js";
   document.getElementById("canal-whatsapp").href = JUES.whatsapp;
   document.getElementById("canal-instagram").href = JUES.instagram;

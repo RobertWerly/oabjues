@@ -1,24 +1,22 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-tema="claro">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Busca de jurisprudência criminal — OAB-ES</title>
 <meta name="description" content="Base oficial do Tribunal de Justiça do Espírito Santo. Consulte acórdãos criminais por termo, assunto, câmara e comarca.">
+<meta name="theme-color" content="#FFFFFF">
+<!-- O tema escolhido antes de pintar, para não piscar o claro em quem usa o
+     escuro. É só a palavra do tema; nada da pessoa fica no navegador. -->
+<script>try{var t=localStorage.getItem("oabjus-tema");if(t)document.documentElement.dataset.tema=t}catch(e){}</script>
 
-<!-- Mesmas dependências que a oabes.org.br já carrega em produção: Bootstrap
-     5.3.3, Font Awesome 5.12 e as fontes Montserrat/Roboto. Sem build nenhum —
-     é HTML e CSS.
-
-     O Bootstrap vai VENDORIZADO, como no portal deles (que serve
-     /assets/bootstrap/css/bootstrap.min.css do próprio domínio) e não de CDN:
-     a página abre offline e não depende de terceiro no ar. Ao embutir esta
-     página no template da OAB, remova esta linha — o Bootstrap do portal já
-     está carregado e uma segunda cópia só brigaria com a primeira. -->
-<link rel="stylesheet" href="/assets/vendor/bootstrap.min.css">
-<link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.12.0/css/all.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Montserrat:400,600,700|Roboto:300,400,500,700&display=swap">
-<link rel="stylesheet" href="/assets/css/jurisprudencia.css">
+<!-- Sem Bootstrap e sem Font Awesome: a folha é própria e fica toda sob
+     `.oabj`, então a página pode ser embutida no portal da OAB (que carrega o
+     Bootstrap dele) sem as duas brigarem. Os ícones são SVG (icones.js). -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=Public+Sans:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<link rel="stylesheet" href="/assets/css/oab.css">
 <link rel="icon" href="/public/logos/favicon.png" sizes="any">
 <link rel="apple-touch-icon" href="/public/logos/apple-touch-icon.png">
 
@@ -28,265 +26,195 @@
 <meta name="oabjus-bff" content="/servicos/jurisprudencia-bff.php">
 -->
 </head>
-<body>
+<body class="oabj">
 
-<!-- ── Barra ────────────────────────────────────────────────────────────── -->
-<header class="barra-topo sticky-top">
-  <div class="container-lg d-flex align-items-center" style="height:56px">
-    <div class="d-flex align-items-center gap-2 text-white">
-      <i class="fas fa-balance-scale" style="color:#f08a80"></i>
-      <span class="titulo fonte-titulo">Busca de jurisprudência criminal</span>
+<header class="topo">
+  <div class="moldura">
+    <a class="marca" href="/" aria-label="Busca de jurisprudência criminal da OAB/ES, início">
+      <span class="marca-oab"><img src="/public/logos/oab.png" alt="" width="105" height="42"><span>Espírito Santo</span></span>
+      <span class="marca-titulo"><b>Jurisprudência criminal</b><small>OAB/ES em parceria com o JUES</small></span>
+    </a>
+    <div class="topo-acoes">
+      <a class="topo-link" href="/suporte"><span data-icone="suporte"></span><span>Suporte</span></a>
+      <div class="temas" role="group" aria-label="Tema da página"></div>
     </div>
   </div>
 </header>
 
-<main class="container-lg py-4">
+<main>
 
-  <!-- ── Parceria ───────────────────────────────────────────────────────── -->
-  <div class="d-flex align-items-center gap-3 flex-wrap mb-2">
-    <div class="d-flex align-items-center gap-2">
-      <img src="/public/logos/jues.png" alt="JUES" class="logo-parceria" width="36" height="36">
-      <span class="logo-x">✕</span>
-      <span class="marca-oab" role="img" aria-label="OAB Espírito Santo">
-        <img src="/public/logos/oab.png" alt="" class="logo-oab" width="105" height="42">
-        <span class="sigla-es"><span class="barra">/</span>ES</span>
-      </span>
+  <!-- ── A porta: a carteira de advogado ────────────────────────────────────
+       Sem identificar, não há busca. Nada fica guardado: a próxima visita
+       pergunta de novo (ver jurisprudencia.js). -->
+  <section class="porta moldura" id="portao" aria-labelledby="titulo-porta" hidden>
+    <div class="porta-cab">
+      <h1 class="titulo-pagina" id="titulo-porta">Jurisprudência criminal do TJES</h1>
+      <p class="lead">Os acórdãos de mérito das câmaras criminais, com o inteiro teor como o tribunal publicou. Para o advogado inscrito na OAB/ES.</p>
     </div>
-    <span class="selo-parceria">JUES × OAB/ES — Parceria oficial</span>
-  </div>
 
-  <h1 class="fw-bolder fonte-titulo mb-1" style="font-size:1.75rem">Busca de jurisprudência criminal</h1>
-  <p class="mb-3" style="font-size:.9rem;color:var(--oab-texto-2)">
-    Base oficial do Tribunal de Justiça do Espírito Santo. Consulte acórdãos de
-    mérito por termo, assunto, câmara, comarca e período.
-  </p>
+    <form class="carteira" id="form-identificacao" novalidate>
+      <div class="carteira-cab">
+        <span class="carteira-marca"><img src="/public/logos/oab.png" alt="OAB" width="105" height="42"><span>Espírito Santo</span></span>
+        <span class="carteira-nome"><b>Ordem dos Advogados do Brasil</b>Seccional do Espírito Santo</span>
+      </div>
+      <div class="carteira-faixa"><span>Acesso do advogado</span><span>Conferido na base da OAB/ES</span></div>
 
-  <!-- ── Identificação ──────────────────────────────────────────────────
-       Porta: sem identificar, não há busca. A resposta fica guardada no
-       próprio navegador, então ela aparece uma vez por dispositivo. -->
-  <section class="painel p-3 p-sm-4 mb-3" id="portao" aria-label="Identificação do advogado" hidden>
-    <h2 class="fw-bolder fonte-titulo mb-1" style="font-size:1.15rem">Identificação do advogado</h2>
-    <p class="mb-3" style="font-size:.9rem;color:var(--oab-texto-2)">
-      Informe <strong>CPF e número de inscrição</strong> para usar a busca. Os dois
-      são conferidos juntos na base da OAB/ES. Não há cadastro nem senha, e o
-      <strong>CPF não é guardado</strong> — ele é só confrontado e descartado.
-    </p>
-
-    <form id="form-identificacao">
-      <div class="row g-3 align-items-start">
-        <div class="col-12 col-sm-4">
-          <label class="rotulo" for="cpf">CPF</label>
-          <!-- `autocomplete="off"`: CPF não pode ficar no preenchimento
-               automático do navegador de um computador compartilhado. -->
-          <input type="text" class="form-control" id="cpf" inputmode="numeric"
-                 autocomplete="off" placeholder="000.000.000-00" maxlength="14" required>
-          <small class="dica">Só seu, e não fica guardado.</small>
-        </div>
-        <div class="col-12 col-sm-4">
-          <label class="rotulo" for="inscricao">Número da OAB</label>
-          <input type="text" class="form-control" id="inscricao" inputmode="numeric"
-                 autocomplete="off" placeholder="000000" required>
-          <small class="dica">Somente números, de 1 a 6 dígitos.</small>
-        </div>
-        <div class="col-12 col-sm-4">
-          <label class="rotulo" for="seccional">Seccional</label>
-          <select class="form-select" id="seccional"></select>
-        </div>
-        <div class="col-12 col-sm-8">
-          <label class="rotulo" for="nome-advogado">Nome <span style="font-weight:400;color:var(--oab-texto-3)">(opcional)</span></label>
-          <input type="text" class="form-control" id="nome-advogado" autocomplete="name">
+      <div class="carteira-corpo">
+        <span class="carteira-foto" aria-hidden="true"><svg viewBox="0 0 40 48"><circle cx="20" cy="17" r="8.5"/><path d="M4 48c1.5-10 8-15.5 16-15.5S34.5 38 36 48z"/></svg></span>
+        <div class="carteira-campos">
+          <div>
+            <label class="rotulo" for="inscricao">Inscrição</label>
+            <input type="text" class="entrada" id="inscricao" inputmode="numeric" autocomplete="off" placeholder="000000" maxlength="6" required>
+          </div>
+          <div>
+            <label class="rotulo" for="seccional">Seccional</label>
+            <select class="entrada" id="seccional"></select>
+          </div>
+          <div class="inteiro">
+            <!-- `autocomplete="off"`: CPF não pode ficar no preenchimento
+                 automático de um computador compartilhado. -->
+            <label class="rotulo" for="cpf">CPF <em>— conferido e descartado</em></label>
+            <input type="text" class="entrada" id="cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" maxlength="14" required>
+          </div>
+          <div class="inteiro">
+            <label class="rotulo" for="nome-advogado">Nome <em>— opcional</em></label>
+            <input type="text" class="entrada" id="nome-advogado" autocomplete="name">
+          </div>
         </div>
       </div>
 
-      <div id="erro-identificacao" class="mt-3" aria-live="polite"></div>
+      <div class="carteira-erro" id="erro-identificacao" aria-live="polite"></div>
 
-      <div class="aviso-motor mt-3" style="font-size:.82rem">
-        <strong>Uso dos dados.</strong> Registramos número de inscrição, seccional e,
-        se informado, o nome. <strong>O CPF não é registrado</strong>: ele é comparado
-        com o código embaralhado que a OAB/ES já tem e descartado na mesma
-        chamada — não existe coluna de CPF no nosso banco. A finalidade é
-        exclusivamente estatística. O endereço IP também só é guardado
-        embaralhado, para conter abuso.
+      <div class="carteira-pe">
+        <button type="submit" class="botao" id="entrar">Conferir e entrar</button>
       </div>
-
-      <div class="d-flex justify-content-end pt-3 mt-3"
-           style="border-top:1px solid var(--oab-borda)">
-        <button type="submit" class="btn btn-oab-vermelho px-4" id="entrar">
-          Continuar <i class="fas fa-arrow-right ms-1"></i>
-        </button>
-      </div>
-
-      <p class="aviso-privacidade">
-        <i class="fas fa-user-shield me-1" aria-hidden="true"></i>
-        A conferência é feita a cada visita e <strong>nada fica no seu
-        navegador</strong>. Guardamos inscrição, seccional e um hash do IP, só
-        para a estatística de uso da OAB/ES.
-        <a href="/privacidade">Como tratamos seus dados</a>.
-      </p>
+      <div class="carimbo" aria-hidden="true">Inscrição<br>conferida<small>OAB/ES</small></div>
+      <div class="carteira-bandeira" aria-hidden="true"><i></i><i></i><i></i></div>
     </form>
+
+    <p class="porta-nota">
+      <span data-icone="escudo"></span>
+      <span>O CPF é comparado com o código embaralhado que a OAB/ES já tem e descartado na mesma hora: não existe coluna de CPF no nosso banco.
+      Guardamos só a inscrição, a seccional e, se informado, o nome, para a estatística de uso da OAB/ES. Nenhum dado seu fica no navegador.
+      <a href="/privacidade">Como tratamos seus dados</a></span>
+    </p>
   </section>
 
-  <div id="tudo-da-busca" hidden>
+  <!-- ── A busca ──────────────────────────────────────────────────────────── -->
+  <div class="busca moldura" id="tudo-da-busca" hidden>
 
-  <div class="aviso-motor mb-3" id="aviso-demo" hidden>
-    <strong>Modo demonstração.</strong> Dados fictícios — o serviço ainda não foi
-    conectado. Os acórdãos abaixo não são decisões reais.
-  </div>
+    <div class="aviso aviso-atencao" id="aviso-demo" hidden style="margin-bottom:20px">
+      <span data-icone="info"></span>
+      <span><strong>Modo demonstração.</strong> Dados fictícios: os acórdãos abaixo não são decisões reais.</span>
+    </div>
 
-  <!-- ── Filtros ────────────────────────────────────────────────────────── -->
-  <section class="painel p-3 p-sm-4 mb-3" aria-label="Filtros de pesquisa">
-    <form id="form">
+    <div class="busca-cab">
+      <h1 class="titulo-pagina">Pesquisar acórdãos</h1>
+    </div>
 
-      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-3 mb-3"
-           style="border-bottom:1px solid var(--oab-borda)">
-        <div class="d-flex align-items-center gap-2">
-          <span class="fw-bold" style="font-size:.75rem;color:var(--oab-texto-2)">Grau:</span>
-          <span class="selo-grau"><i class="fas fa-check-circle"></i> 2º Grau PJe</span>
+    <form class="formulario" id="form" role="search">
+      <div class="campo-busca">
+        <div class="campo-busca-entrada">
+          <span data-icone="busca"></span>
+          <label class="sr" for="q">Termo, número do processo, desembargador ou assunto</label>
+          <input type="search" class="entrada" id="q" name="q" autocomplete="off"
+                 placeholder="Termo, número do processo, desembargador ou assunto">
         </div>
-        <div class="d-flex align-items-center gap-2">
-          <span class="fw-bold" style="font-size:.75rem;color:var(--oab-texto-2)">
-            <i class="fas fa-building"></i> Câmara:
-          </span>
-          <!-- Os botões são montados pelo JavaScript com as câmaras que o
-               acervo tem NAQUELE recurso. Escritos aqui, "1ª Câmara" e "2ª
-               Câmara" ficavam errados em revisão criminal e embargos, onde o
-               órgão julgador é "Câmaras Criminais Reunidas". -->
-          <div class="segmentado" id="seg-camara" role="group" aria-label="Câmara"></div>
+        <button type="submit" class="botao botao-principal" id="enviar">Pesquisar</button>
+      </div>
+
+      <div class="linha-filtros">
+        <div class="campo-recurso">
+          <label class="rotulo" for="recurso">Recurso</label>
+          <select class="entrada" id="recurso" required></select>
+        </div>
+        <div class="campo-camara">
+          <span class="rotulo" id="rotulo-camara">Câmara</span>
+          <!-- Os botões vêm do vocabulário, com as câmaras que o acervo tem
+               NAQUELE recurso (em revisão e embargos são as Reunidas). -->
+          <div class="segmentado" id="seg-camara" role="group" aria-labelledby="rotulo-camara"></div>
+        </div>
+        <div class="acoes-filtro">
+          <button type="button" class="botao botao-texto botao-filtros" id="abrir-filtros" aria-expanded="false" aria-controls="mais-filtros">
+            <span data-icone="filtros"></span> Filtros <span class="contagem" id="filtros-ativos" hidden></span>
+            <span data-icone="baixo" class="seta"></span>
+          </button>
+          <button type="button" class="botao botao-texto" id="limpar">Limpar</button>
         </div>
       </div>
 
-      <div class="d-flex flex-column flex-sm-row gap-2 mb-3">
-        <input type="text" class="form-control" id="q" name="q"
-               placeholder="Buscar por número do processo (ex.: 5014031), termo, desembargador ou assunto…">
-        <button type="submit" class="btn btn-oab px-4 text-nowrap" id="enviar">
-          <i class="fas fa-search me-1"></i> BUSCAR
-        </button>
-      </div>
-
-      <div class="row g-3">
-        <div class="col-12 col-sm-6 col-lg-3">
-          <label class="rotulo" for="recurso">Tipo de recurso</label>
-          <select class="form-select" id="recurso" required></select>
-        </div>
-        <div class="col-12 col-sm-6 col-lg-3">
+      <div class="mais-filtros" id="mais-filtros" hidden>
+        <div class="campo">
           <label class="rotulo" for="assunto">Assunto</label>
-          <select class="form-select" id="assunto"><option value="">Todos</option></select>
+          <select class="entrada" id="assunto"><option value="">Todos</option></select>
         </div>
-        <div class="col-12 col-sm-6 col-lg-3">
-          <label class="rotulo" for="comarca">Jurisdição / Comarca</label>
-          <select class="form-select" id="comarca"><option value="">Todas</option></select>
+        <div class="campo">
+          <label class="rotulo" for="comarca">Comarca</label>
+          <select class="entrada" id="comarca"><option value="">Todas</option></select>
         </div>
-        <!-- Os nomes vêm separados em <optgroup> pela composição VIGENTE:
-             quatro titulares por câmara, a mesma lista do aplicativo. Quem não
-             compõe é convocado ou substituto, tenha ou não acórdão na câmara —
-             ter atuado lá não é compor. -->
-        <div class="col-12 col-sm-6 col-lg-3">
+        <!-- Os nomes vêm separados pela composição VIGENTE das câmaras; quem
+             não compõe é convocado ou substituto. -->
+        <div class="campo">
           <label class="rotulo" for="magistrado">Desembargador(a)</label>
-          <select class="form-select" id="magistrado"><option value="">Todos</option></select>
+          <select class="entrada" id="magistrado"><option value="">Todos</option></select>
         </div>
-        <!-- Período: OPCIONAL. Em branco, a busca é a mesma de sempre — o
-             intervalo não vira filtro nenhum. `min` e `max` são preenchidos
-             pelo vocabulário com o acórdão mais antigo e o mais novo DO
-             RECURSO escolhido, e mudam quando o recurso muda. -->
-        <div class="col-12 col-sm-4 col-lg-3">
-          <span class="rotulo">Desfecho</span>
-          <!-- Interruptor, não seletor: a pergunta é "só as que deram certo?",
-               que tem duas respostas, e um <select> de três opções pedia uma
-               escolha onde não há. O rótulo vem da API porque muda com a
-               classe — habeas corpus é concedido, apelação é provida, revisão
-               é procedente. -->
-          <label class="interruptor">
-            <input type="checkbox" id="so-favoravel" autocomplete="off">
-            <span class="ponto" aria-hidden="true"></span>
-            <span class="rotulo-interruptor" id="rotulo-favoravel">Só concedidas</span>
-          </label>
-        </div>
-        <div class="col-12 col-sm-8 col-lg-5">
+        <div class="campo campo-periodo">
           <label class="rotulo" for="data-inicio">Período de julgamento</label>
           <div class="periodo">
-            <input type="date" class="form-control" id="data-inicio"
-                   aria-label="Julgados a partir de" title="Julgados a partir de">
+            <input type="date" class="entrada" id="data-inicio" aria-label="Julgados a partir de">
             <span aria-hidden="true">até</span>
-            <input type="date" class="form-control" id="data-fim"
-                   aria-label="Julgados até" title="Julgados até">
+            <input type="date" class="entrada" id="data-fim" aria-label="Julgados até">
           </div>
           <small class="dica" id="dica-periodo"></small>
         </div>
+        <!-- Interruptor: a pergunta é «só as que deram certo?». O rótulo vem da
+             API porque muda com a classe (concedida, provida, procedente). -->
+        <div class="campo" id="campo-desfecho">
+          <span class="rotulo">Desfecho</span>
+          <label class="interruptor">
+            <input type="checkbox" id="so-favoravel" autocomplete="off">
+            <span class="trilho" aria-hidden="true"></span>
+            <span id="rotulo-favoravel">Só concedidas</span>
+          </label>
+        </div>
       </div>
-
-      <div class="d-flex align-items-center justify-content-between gap-2 pt-3 mt-3 flex-wrap"
-           style="border-top:1px solid var(--oab-borda)">
-        <button type="button" class="btn btn-sm btn-contorno" id="limpar">
-          <i class="fas fa-undo me-1"></i> Limpar filtros
-        </button>
-      </div>
-
     </form>
-  </section>
 
-  <!-- ── Jurimetria ─────────────────────────────────────────────────────── -->
-  <section class="faixa-jurimetria p-3 p-sm-4 mb-3 d-flex flex-column flex-sm-row align-items-start align-items-sm-center justify-content-between gap-3">
-    <div>
-      <h2 class="fw-bolder mb-1 fonte-titulo" style="font-size:1rem">Quer saber como seu tribunal decide?</h2>
-      <p class="mb-0" style="font-size:.875rem">
-        Acesse a Jurimetria e descubra como o seu processo é julgado antes de entrar com o recurso
-      </p>
-    </div>
-    <a class="btn btn-oab-vermelho text-nowrap" href="https://jurimetriaes.com"
-       target="_blank" rel="noopener noreferrer">
-      Acessar Jurimetria <i class="fas fa-arrow-right ms-1"></i>
-    </a>
-  </section>
+    <div id="convite-lugar"></div>
 
-  <!-- ── Resultados ─────────────────────────────────────────────────────── -->
-  <div class="cabecalho-resultados d-flex align-items-center justify-content-between pb-2 mb-3 flex-wrap gap-2">
-    <div class="fw-bolder" style="font-size:.875rem;color:var(--oab-azul)">
-      Resultados
+    <div class="resultados-cab">
+      <h2>Resultados</h2>
+      <span id="rotulo-pagina"></span>
     </div>
-    <span class="fw-bolder" style="font-size:.75rem;color:var(--oab-texto-2)" id="rotulo-pagina"></span>
+
+    <div class="avisos" id="mensagens" aria-live="polite"></div>
+    <section id="resultados" data-estado="inicial" aria-label="Lista de acórdãos"></section>
+
+    <nav class="paginacao" id="paginacao" aria-label="Páginas de resultados" hidden>
+      <button type="button" class="botao botao-contorno botao-pequeno" id="anterior"><span data-icone="esquerda"></span> Anterior</button>
+      <span id="pagina-atual"></span>
+      <button type="button" class="botao botao-contorno botao-pequeno" id="proxima">Próxima <span data-icone="direita"></span></button>
+    </nav>
   </div>
 
-  <div id="mensagens" aria-live="polite"></div>
-  <section id="resultados" data-estado="inicial" aria-label="Lista de decisões"></section>
-
-  <nav class="d-flex justify-content-center align-items-center gap-3 mt-4" id="paginacao" hidden>
-    <button type="button" class="btn btn-sm btn-contorno" id="anterior">
-      <i class="fas fa-chevron-left me-1"></i> Anterior
-    </button>
-    <span style="font-size:.875rem;color:var(--oab-texto-2)" id="pagina-atual"></span>
-    <button type="button" class="btn btn-sm btn-contorno" id="proxima">
-      Próxima <i class="fas fa-chevron-right ms-1"></i>
-    </button>
-  </nav>
-
-  </div><!-- /tudo-da-busca -->
-
-  <!-- O acórdão aberto SEM SAIR DA PÁGINA. Ver o comentário em
-       jurisprudencia.js: sair e voltar recarregava tudo, e recarregar é
-       recredenciar. Quem chega por link direto em /acordao/{id} continua
-       caindo na página própria, que não mudou. -->
-  <div id="vista-acordao" hidden>
-    <a class="btn btn-sm btn-contorno mb-3" id="voltar-resultados" href="/">
-      <i class="fas fa-arrow-left me-1" aria-hidden="true"></i> Voltar aos resultados
-    </a>
+  <!-- O acórdão aberto SEM SAIR DA PÁGINA (ver jurisprudencia.js): sair e
+       voltar recarregava tudo, e recarregar é passar pela porta de novo. Quem
+       chega por link direto em /acordao/{id} cai na página própria. -->
+  <div class="vista moldura" id="vista-acordao" hidden>
+    <a class="voltar" id="voltar-resultados" href="/"><span data-icone="voltar"></span> Voltar aos resultados</a>
     <div id="acordao-embutido" aria-live="polite"></div>
   </div>
 
 </main>
 
-<footer class="container-lg rodape py-3 mt-4">
-  Acervo do Tribunal de Justiça do Espírito Santo · os acórdãos são reproduzidos
-  conforme publicados pelo tribunal.
+<footer class="rodape">
+  <div class="moldura">
+    <span>Acervo do Tribunal de Justiça do Espírito Santo. Os acórdãos são reproduzidos como o tribunal publicou.</span>
+    <nav aria-label="Rodapé"><a href="/suporte">Suporte</a><a href="/privacidade">Privacidade</a></nav>
+  </div>
 </footer>
 
-<footer class="container-lg pb-4">
-  <p class="rodape-suporte">
-    Problema com a busca ou com sua inscrição?
-    <a href="/suporte"><i class="fas fa-life-ring me-1" aria-hidden="true"></i>Fale com o suporte</a>
-    · <a href="/privacidade">Privacidade e uso dos dados</a>
-  </p>
-</footer>
-
+<script type="module" src="/assets/js/tema.js"></script>
 <script type="module" src="/assets/js/jurisprudencia.js"></script>
 </body>
 </html>

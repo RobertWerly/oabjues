@@ -22,6 +22,7 @@ import { JUES } from "./jues.js";
 import { montarAcordao, erroAcordao } from "./acordaoVista.js";
 import { esc, grifar, trecho, dataBr, dataCurta, classeDistintivo }
   from "./formato.js";
+import { icone } from "./icones.js";
 
 const $ = (id) => document.getElementById(id);
 const form = $("form"), msgs = $("mensagens"), lista = $("resultados"), paginacao = $("paginacao");
@@ -108,28 +109,31 @@ function rotuloTotal(r) {
   return `${NUM.format(r.total)} ${r.total === 1 ? "acórdão" : "acórdãos"}`;
 }
 
-function nota(html, classe = "aviso-motor") {
+/** Um aviso. O ícone do começo do texto fica fora dele, para alinhar; `tipo`
+ *  é "" (neutro), "aviso-atencao" ou "aviso-erro". */
+function caixaDeAviso(html, tipo = "") {
   const d = document.createElement("div");
-  d.className = `${classe} mb-2`;
-  d.innerHTML = html;
-  msgs.appendChild(d);
+  d.className = `aviso ${tipo}`.trim();
+  const m = html.trim().match(/^(<svg[\s\S]*?<\/svg>)([\s\S]*)$/);
+  d.innerHTML = m ? `${m[1]}<span>${m[2]}</span>` : `<span>${html}</span>`;
+  return d;
+}
+function nota(html, tipo = "") {
+  msgs.appendChild(caixaDeAviso(html, tipo));
 }
 
 function explicarAviso(a) {
   switch (a?.tipo) {
     case "conceitos_relaxados":
-      return `<i class="fas fa-exclamation-triangle me-1"></i>
-        A busca foi <strong>afrouxada</strong>: muitos destes resultados casam apenas
+      return `${icone("atencao")}A busca foi <strong>afrouxada</strong>: muitos destes resultados casam apenas
         ${a.casaram} de ${a.de} partes da sua pergunta. Costuma acontecer quando um
         filtro remove os acórdãos que casavam a pergunta inteira —
         <strong>a lista pode ficar maior, não menor</strong>.`;
     case "processo_em_outro_recurso":
-      return `<i class="fas fa-info-circle me-1"></i>
-        O processo <strong>${esc(a.numero ?? "")}</strong> existe no acervo, mas como
+      return `${icone("info")}O processo <strong>${esc(a.numero ?? "")}</strong> existe no acervo, mas como
         <strong>${esc(a.recurso ?? "outro recurso")}</strong>. Troque o tipo de recurso.`;
     case "termo_ausente":
-      return `<i class="fas fa-info-circle me-1"></i>
-        A palavra <strong>${esc(a.termo ?? "")}</strong> não aparece em nenhum acórdão do
+      return `${icone("info")}A palavra <strong>${esc(a.termo ?? "")}</strong> não aparece em nenhum acórdão do
         acervo${a.sugestao?.length ? ` — você quis dizer <strong>${esc(a.sugestao[0])}</strong>?` : "."}`;
     case "query_truncada":
       return `Sua pergunta foi cortada em ${a.limite} caracteres.`;
@@ -137,90 +141,57 @@ function explicarAviso(a) {
   }
 }
 
-// ── cartão ────────────────────────────────────────────────────────────────
-function cartao(item, radicais, rotuloRecurso) {
+// ── um acórdão da lista ─────────────────────────────────────────────────────
+// Uma linha com fio embaixo, sem caixa: número (copia), resultado, data,
+// assunto, o trecho grifado, relator e câmara. Uma ação principal (ler o
+// acórdão) e duas saídas discretas (TJES e JUES), cada uma dizendo para onde vai.
+function cartao(item, radicais, rotuloRecurso, i = 0) {
   const el = document.createElement("article");
-  el.className = "cartao p-3 p-sm-4 mb-3";
+  el.className = "item";
+  el.style.setProperty("--i", String(Math.min(i, 12)));
   el.innerHTML = `
-    <div class="d-flex flex-column flex-lg-row justify-content-between gap-3">
-      <div class="flex-grow-1 min-w-0">
-
-        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-          <button type="button" class="numero-processo" data-acao="copiar"
-                  title="Copiar número do processo">
-            ${esc(item.numero ?? "sem número")} <i class="far fa-copy ms-1 opacity-75"></i>
-          </button>
-          <span style="color:var(--oab-texto-3)">•</span>
-          <span class="distintivo ${classeDistintivo(item.resultado)}">${esc(item.resultado ?? "—")}</span>
-          <span style="color:var(--oab-texto-3)">•</span>
-          <span style="font-size:.8rem;color:var(--oab-texto-2)">${dataBr(item.data)}</span>
-        </div>
-
-        <div class="mb-1"><span class="rotulo-campo">Tipo de recurso:</span>
-          <span class="valor-recurso ms-1">${esc(rotuloRecurso)}</span></div>
-
-        <div class="mb-2"><span class="rotulo-campo">Assunto:</span>
-          <span class="valor-assunto ms-1">${esc(item.assunto ?? "—")}</span></div>
-
-        <div class="bloco-teor mb-2">
-          <span class="titulo">Trecho do acórdão</span>
-          ${item.inteiro_teor
-            ? `<p class="cortada">${grifar(trecho(item.inteiro_teor), radicais)}</p>`
-            : `<p class="sem-texto">Texto integral não disponível — o acórdão não está no
-                índice de jurisprudência do tribunal.</p>`}
-        </div>
-
-        <div style="font-size:.85rem">
-          <span class="rotulo-campo">Desembargador(a):</span>
-          <span class="fw-bold ms-1">Des. ${esc(item.magistrado ?? "—")}</span>
-          <span class="mx-1" style="color:var(--oab-texto-3)">•</span>
-          <span style="color:var(--oab-texto-2)">${esc(item.camara ?? "—")}</span>
-        </div>
-
-      </div>
-
-      <div class="d-flex flex-row flex-wrap flex-lg-nowrap align-items-start gap-2">
-        <a class="btn btn-sm btn-contorno text-nowrap" data-acao="jues" target="_blank" rel="noopener noreferrer">
-          <i class="fas fa-external-link-alt me-1" style="color:var(--oab-vermelho)"></i> Abrir no JUES
-        </a>
-        <a class="btn btn-sm btn-contorno text-nowrap" data-acao="tjes" target="_blank" rel="noopener noreferrer">
-          <i class="fas fa-landmark me-1" style="color:var(--oab-texto-3)"></i> Consultar no TJES
-        </a>
-        <a class="btn btn-sm btn-oab text-nowrap" data-acao="teor">
-          <i class="fas fa-book-open me-1"></i> Inteiro teor
-        </a>
-      </div>
+    <div class="item-topo">
+      <button type="button" class="numero" data-acao="copiar" title="Copiar o número do processo">
+        ${esc(item.numero ?? "sem número")}${icone("copiar")}
+      </button>
+      <span class="selo ${classeDistintivo(item.resultado)}">${esc(item.resultado ?? "Sem resultado")}</span>
+      <span class="item-data">${dataBr(item.data)}</span>
+    </div>
+    <h3 class="item-assunto">${esc(item.assunto ?? "Assunto não informado")}<small>${esc(rotuloRecurso)}</small></h3>
+    ${item.inteiro_teor
+      ? `<p class="item-trecho">${grifar(trecho(item.inteiro_teor), radicais)}</p>`
+      : `<p class="item-trecho sem-texto">Texto integral não disponível: o acórdão não está no índice de jurisprudência do tribunal.</p>`}
+    <div class="item-pe">
+      <span class="item-relator"><b>Des. ${esc(item.magistrado ?? "não informado")}</b>, ${esc(item.camara ?? "câmara não informada")}</span>
+      <span class="item-acoes">
+        <a class="externo" data-acao="tjes" target="_blank" rel="noopener noreferrer" title="Consulta processual no TJES">TJES ${icone("externo")}</a>
+        <a class="externo" data-acao="jues" target="_blank" rel="noopener noreferrer" title="Jurimetria deste acórdão no JUES">JUES ${icone("externo")}</a>
+        <a class="ler" data-acao="teor">${icone("livro")} Ler o acórdão</a>
+      </span>
     </div>`;
 
-  // O botão dizia "Abrir no JUES" e levava ao sistema do TJES. Rótulo de um
-  // lado, destino do outro — e o pior dos dois: quem clicava esperando a
-  // jurimetria caía na consulta processual do tribunal, e quem queria a
-  // consulta processual não tinha como saber que era ali.
-  //
-  // Agora são dois links, cada um dizendo para onde vai. O do JUES sai do
-  // módulo `jues.js`, como todos os outros — URL do JUES escrita à mão é
-  // link morto silencioso no dia em que o domínio mudar.
+  // Dois links, cada um dizendo para onde vai: o do JUES sai de `jues.js`, o
+  // do TJES é a consulta processual pelo número.
   const numeros = (item.numero ?? "").replace(/\D/g, "");
   el.querySelector('[data-acao="jues"]').href = JUES.site("cartao");
   el.querySelector('[data-acao="tjes"]').href =
     `https://sistemas.tjes.jus.br/consultaprocessual/consulta/${numeros}`;
 
   el.querySelector('[data-acao="copiar"]').addEventListener("click", async (e) => {
+    const b = e.currentTarget;
     try {
       await navigator.clipboard.writeText(item.numero ?? "");
-      const i = e.currentTarget.querySelector("i");
-      i.className = "fas fa-check ms-1 text-success";
-      setTimeout(() => { i.className = "far fa-copy ms-1 opacity-75"; }, 1500);
+      b.classList.add("copiado");
+      b.querySelector("svg").outerHTML = icone("certo");
+      setTimeout(() => { b.classList.remove("copiado"); b.querySelector("svg").outerHTML = icone("copiar"); }, 1500);
     } catch { /* sem permissão de área de transferência */ }
   });
 
-  // "Inteiro teor" vai para a PÁGINA do acórdão. É link de verdade, com href:
-  // abre em nova aba com o meio, o buscador do navegador acha, e o advogado
-  // copia o endereço de um acórdão específico.
+  // "Ler o acórdão" é link de verdade (`/acordao/{id}`): abre em aba nova com
+  // o meio do mouse, e o clique simples abre a vista sem sair da página.
   const aTeor = el.querySelector('[data-acao="teor"]');
-  // Rota limpa: `/acordao/{id}`, sem extensão e sem query. O `&recurso=` que
-  // ia junto saiu — o rótulo da classe vem na resposta, em `recurso_rotulo`.
   aTeor.href = `/acordao/${encodeURIComponent(item.id)}`;
+  aTeor.dataset.id = item.id;
 
   return el;
 }
@@ -237,20 +208,20 @@ const EXEMPLOS = [
 
 function estadoVazio({ inicial }) {
   lista.dataset.estado = inicial ? "inicial" : "vazio";
+  lista.className = "";
   lista.innerHTML = `
     <div class="estado" data-papel="${inicial ? "inicial" : "vazio"}">
-      <div class="icone"><i class="fas ${inicial ? "fa-search" : "fa-folder-open"}"></i></div>
       <h2>${inicial
-        ? "Pesquise a jurisprudência criminal do TJES"
+        ? "Comece por um termo, um número de processo ou um filtro"
         : "Nada encontrado para esta pesquisa"}</h2>
       <p>${inicial
-        ? "Digite um termo, o número de um processo, ou use os filtros acima. Comece por um destes:"
-        : "Tente menos filtros, outro tipo de recurso, ou uma destas buscas:"}</p>
+        ? "A busca lê o inteiro teor dos acórdãos de mérito. Alguns pontos de partida:"
+        : "Tente menos filtros, outro recurso ou uma destas buscas:"}</p>
       <div class="exemplos">
         ${EXEMPLOS.map((e) => `<button type="button" data-exemplo="${esc(e)}">${esc(e)}</button>`).join("")}
       </div>
     </div>
-    <section id="recentes" class="mt-4" aria-label="Últimos acórdãos"></section>`;
+    <section id="recentes" class="recentes" aria-label="Últimos acórdãos"></section>`;
   for (const b of lista.querySelectorAll("[data-exemplo]")) {
     b.addEventListener("click", () => {
       $("q").value = b.dataset.exemplo;
@@ -269,13 +240,12 @@ async function carregarRecentes(n = 1) {
   // A identificação chama esta função de novo assim que abre a busca.
   if (!temSessao()) { alvo.innerHTML = ""; return; }
   const rotulo = $("recurso").selectedOptions[0]?.text ?? "";
-  alvo.innerHTML = `<p class="text-center py-3" style="color:var(--oab-texto-3);font-size:.88rem">
-    <span class="spinner-border spinner-border-sm me-2"></span>Carregando os últimos acórdãos…</p>`;
+  alvo.innerHTML = `<p class="carregando-linha"><span class="giro" aria-hidden="true"></span>Carregando os últimos acórdãos…</p>`;
   try {
     const r = await recentes($("recurso").value, n);
     const cabecalho = `
-      <div class="cabecalho-recentes d-flex align-items-baseline justify-content-between flex-wrap gap-2">
-        <h2>Últimos acórdãos (${r.dias ?? 7} dias) — ${esc(rotulo)}</h2>
+      <div class="recentes-cab">
+        <h2>Julgados nos últimos ${r.dias ?? 7} dias: ${esc(rotulo)}</h2>
         <span class="desde">${r.total >= 0 ? `${NUM.format(r.total)} ${r.total === 1 ? "acórdão" : "acórdãos"}` : ""}${
           r.total >= 0 && r.desde ? " · " : ""}${r.desde ? `desde ${dataCurta(r.desde)}` : ""}</span>
       </div>`;
@@ -284,30 +254,28 @@ async function carregarRecentes(n = 1) {
       // um mês atrás, e a janela vem vazia. Dizer isso é melhor que uma seção
       // com título e nada embaixo.
       alvo.innerHTML = `${cabecalho}
-        <div class="estado estado-compacto" data-papel="recentes-vazio">
-          <div class="icone"><i class="far fa-calendar-times"></i></div>
-          <h2>Nada encontrado nos últimos ${r.dias ?? 7} dias</h2>
-          <p>Nenhum acórdão de <strong>${esc(rotulo)}</strong> foi julgado
-            ${r.desde ? `desde ${dataCurta(r.desde)}` : "no período"}.
-            Use a busca acima para consultar o acervo inteiro.</p>
-        </div>`;
+        <p class="vazio-compacto" data-papel="recentes-vazio">Nenhum acórdão de <strong>${esc(rotulo)}</strong> foi julgado
+          ${r.desde ? `desde ${dataCurta(r.desde)}` : "no período"}. Use a busca acima para consultar o acervo inteiro.</p>`;
       return;
     }
     alvo.innerHTML = cabecalho;
-    for (const item of r.itens) alvo.appendChild(cartao(item, [], rotulo));
+    const itens = document.createElement("div");
+    itens.className = "lista-acordaos chegando";
+    r.itens.forEach((item, i) => itens.appendChild(cartao(item, [], rotulo, i)));
+    alvo.appendChild(itens);
 
     // A janela pode ter mais que uma página, e o mesmo teto de 200 vale aqui.
     // Sem contagem na resposta, `tem_mais` é o único sinal de que há próxima —
     // por isso "Próxima" nasce desabilitada e só liga quando o servidor diz.
     const nav = document.createElement("nav");
-    nav.className = "paginacao d-flex justify-content-center align-items-center gap-2 mt-3";
+    nav.className = "paginacao";
     nav.setAttribute("aria-label", "Paginação dos últimos acórdãos");
     nav.innerHTML = `
-      <button type="button" class="btn btn-sm btn-contorno" data-ir="anterior" ${n <= 1 ? "disabled" : ""}>
-        <i class="fas fa-chevron-left me-1"></i> Anterior</button>
-      <span style="font-size:.85rem;color:var(--oab-texto-2)">${rotuloPagina(n, r)}</span>
-      <button type="button" class="btn btn-sm btn-contorno" data-ir="proxima" ${r.tem_mais ? "" : "disabled"}>
-        Próxima <i class="fas fa-chevron-right ms-1"></i></button>`;
+      <button type="button" class="botao botao-contorno botao-pequeno" data-ir="anterior" ${n <= 1 ? "disabled" : ""}>
+        ${icone("esquerda")} Anterior</button>
+      <span>${rotuloPagina(n, r)}</span>
+      <button type="button" class="botao botao-contorno botao-pequeno" data-ir="proxima" ${r.tem_mais ? "" : "disabled"}>
+        Próxima ${icone("direita")}</button>`;
     nav.addEventListener("click", (e) => {
       const b = e.target.closest("button[data-ir]");
       if (!b || b.disabled) return;
@@ -318,8 +286,7 @@ async function carregarRecentes(n = 1) {
 
     if (!r.tem_mais && n >= PAGINA_MAX) {
       const teto = document.createElement("p");
-      teto.className = "text-center mt-2";
-      teto.style.cssText = "font-size:.82rem;color:var(--oab-texto-3)";
+      teto.className = "teto";
       teto.textContent = `Esta lista mostra até ${PAGINA_MAX * POR_PAGINA} acórdãos; use a busca para ir além.`;
       alvo.appendChild(teto);
     }
@@ -387,8 +354,10 @@ async function executar(n) {
   $("enviar").disabled = true;
   msgs.innerHTML = "";
   lista.dataset.estado = "carregando";
-  lista.innerHTML = `<div class="text-center py-5" data-papel="carregando">
-    <span class="spinner-border spinner-border-sm me-2"></span>Pesquisando…</div>`;
+  lista.className = "";
+  lista.innerHTML = `<div class="carregando" data-papel="carregando" role="status">
+    <span class="sr">Pesquisando…</span>
+    ${'<div class="esqueleto" aria-hidden="true"><i></i><i></i><i></i><i></i></div>'.repeat(3)}</div>`;
   paginacao.hidden = true;
 
   const rotuloRecurso = $("recurso").selectedOptions[0]?.text ?? "";
@@ -399,15 +368,15 @@ async function executar(n) {
 
     for (const a of r.avisos ?? []) {
       const t = explicarAviso(a);
-      if (t) nota(t);
+      if (t) nota(t, a.tipo === "conceitos_relaxados" ? "aviso-atencao" : "");
     }
 
     if (!r.itens?.length) {
       estadoVazio({ inicial: false });
       if (janelaImplicita) {
-        nota(`<i class="far fa-calendar-times me-1"></i> Nenhum acórdão nos
+        nota(`${icone("calendario")}Nenhum acórdão nos
           <strong>últimos ${janelaImplicita} dias</strong>. Digite um termo ou
-          escolha um filtro para pesquisar o acervo inteiro.`, "aviso-janela");
+          escolha um filtro para pesquisar o acervo inteiro.`);
       }
       $("rotulo-pagina").textContent = "";
       return;
@@ -419,15 +388,16 @@ async function executar(n) {
       const so = $("so-favoravel").checked
         ? ` <strong>${esc(($("rotulo-favoravel").textContent || "").replace(/^Só\s*/i, "").trim())}</strong>`
         : "";
-      nota(`<i class="far fa-calendar-alt me-1"></i> Sem termo e sem filtro, esta
+      nota(`${icone("calendario")}Sem termo e sem filtro, esta
         busca mostra <strong>todos os acórdãos${so} dos últimos
         ${janelaImplicita} dias</strong> — de ${dataCurta(diasAtras(janelaImplicita))}
         até hoje. Digite um termo ou escolha um filtro para pesquisar o acervo
-        inteiro.`, "aviso-janela");
+        inteiro.`);
     }
 
     lista.dataset.estado = "lista";
-    for (const item of r.itens) lista.appendChild(cartao(item, r.radicais, rotuloRecurso));
+    lista.className = "lista-acordaos chegando";
+    r.itens.forEach((item, i) => lista.appendChild(cartao(item, r.radicais, rotuloRecurso, i)));
 
     $("rotulo-pagina").textContent = rotuloTotal(r);
     paginacao.hidden = false;
@@ -438,7 +408,7 @@ async function executar(n) {
     // uma tarja amarela no topo de uma página cheia de resultados parece
     // problema onde não há.
     if (r.tem_mais && pagina >= PAGINA_MAX) {
-      nota(`<i class="fas fa-info-circle me-1"></i> Esta pesquisa mostra até
+      nota(`${icone("info")}Esta pesquisa mostra até
         ${PAGINA_MAX * POR_PAGINA} acórdãos. Há mais no acervo —
         <strong>refine os filtros</strong> para chegar neles.`);
     }
@@ -448,11 +418,11 @@ async function executar(n) {
     if (sessaoVencida(e)) {
       voltarAPorta();
     } else if (e instanceof ErroApi && e.status === 400) {
-      nota(`<i class="fas fa-times-circle me-1"></i> Não foi possível pesquisar: ${esc(e.message)}`);
+      nota(`${icone("erro")}Não foi possível pesquisar: ${esc(e.message)}`, "aviso-erro");
     } else if (e instanceof ErroApi && e.status === 429) {
-      nota(`<i class="fas fa-hourglass-half me-1"></i> Limite de consultas atingido. ${esc(e.message)}`);
+      nota(`${icone("relogio")}Limite de consultas atingido. ${esc(e.message)}`, "aviso-atencao");
     } else {
-      nota('<i class="fas fa-plug me-1"></i> O serviço de jurisprudência está indisponível no momento.');
+      nota(`${icone("desligado")}O serviço de jurisprudência está indisponível no momento.`, "aviso-erro");
     }
   } finally {
     carregando = false;
@@ -503,7 +473,7 @@ function aplicarPeriodo(periodo) {
     ? `Acórdãos de ${dataBr(min)} a ${dataBr(max)}`
     : "";
   if (apagou) {
-    nota(`<i class="fas fa-calendar-alt me-1"></i> O período foi limpo: este tipo
+    nota(`${icone("calendario")}O período foi limpo: este tipo
       de recurso só tem acórdãos entre ${esc(dataBr(min))} e ${esc(dataBr(max))}.`);
   }
 }
@@ -560,7 +530,7 @@ function encherMagistrados(sel, valores) {
  */
 function aplicarDesfecho(opcoes) {
   const favoravel = (opcoes ?? []).find((o) => o && o.id === "favoravel");
-  const campo = $("so-favoravel").closest(".col-12");
+  const campo = $("campo-desfecho");
   if (!favoravel) {
     $("so-favoravel").checked = false;
     if (campo) campo.hidden = true;
@@ -592,13 +562,39 @@ async function carregarVocabulario() {
     aplicarPeriodo(v.periodo);
     // O <select> foi repovoado; a caixa por cima precisa reler as opções.
     aplicarBusca();
+    // O período pode ter sido apagado ao trocar de recurso, sem `change`.
+    contarFiltros();
   } catch {
     // O elemento da nota não existe mais; o aviso vai para a área de mensagens.
-    nota('<i class="fas fa-info-circle me-1"></i> Não foi possível carregar as opções de filtro. A busca por texto continua funcionando.');
+    nota(`${icone("info")}Não foi possível carregar as opções de filtro. A busca por texto continua funcionando.`);
   }
 }
 
 form.addEventListener("submit", (e) => { e.preventDefault(); executar(1); });
+
+// «Filtros» abre a área dos filtros de menos uso; o número diz quantos estão
+// valendo, para filtro escondido nunca ser filtro esquecido.
+$("abrir-filtros").addEventListener("click", () => {
+  const abre = $("mais-filtros").hidden;
+  $("mais-filtros").hidden = !abre;
+  $("abrir-filtros").setAttribute("aria-expanded", String(abre));
+});
+function contarFiltros() {
+  const n = ["assunto", "comarca", "magistrado", "data-inicio", "data-fim"].filter((c) => $(c).value).length
+    + ($("so-favoravel").checked ? 1 : 0);
+  $("filtros-ativos").textContent = String(n);
+  $("filtros-ativos").hidden = n === 0;
+}
+form.addEventListener("change", contarFiltros);
+// Campo inválido dentro dos filtros recolhidos: o navegador não consegue
+// focar o que está escondido e a busca pareceria não responder. Abre antes.
+form.addEventListener("invalid", (e) => {
+  if ($("mais-filtros").hidden && $("mais-filtros").contains(e.target)) {
+    $("mais-filtros").hidden = false;
+    $("abrir-filtros").setAttribute("aria-expanded", "true");
+  }
+}, true);
+form.addEventListener("reset", () => setTimeout(contarFiltros));
 $("recurso").addEventListener("change", () => {
   carregarVocabulario();
   // A lista é por recurso: trocar o recurso troca a lista.
@@ -666,9 +662,26 @@ function limparGuardaAntiga() {
   try { localStorage.removeItem(GUARDA); } catch { /* armazenamento bloqueado */ }
 }
 
+const QUIETO = matchMedia("(prefers-reduced-motion: reduce)");
+
+/** A carteira ganha o carimbo, fica um instante, e dá lugar à busca. Com
+ *  «reduzir movimento» ligado, a troca é direta. */
 function abrirBusca() {
-  $("portao").hidden = true;
-  $("tudo-da-busca").hidden = false;
+  return new Promise((pronto) => {
+    const carteira = $("form-identificacao");
+    const trocar = () => {
+      $("portao").hidden = true;
+      $("tudo-da-busca").hidden = false;
+      carteira.classList.remove("conferida", "saindo");
+      $("q").focus({ preventScroll: true });
+      window.scrollTo({ top: 0 });
+      pronto();
+    };
+    if (QUIETO.matches) return trocar();
+    carteira.classList.add("conferida");
+    setTimeout(() => carteira.classList.add("saindo"), 850);
+    setTimeout(trocar, 1250);
+  });
 }
 
 /** A sessão da porta vale 2 horas, e só na memória desta página. Vencida, o
@@ -681,12 +694,14 @@ function sessaoVencida(e) {
 function voltarAPorta() {
   $("tudo-da-busca").hidden = true;
   $("portao").hidden = false;
-  notaPortao(`<i class="fas fa-user-clock me-1"></i> Sua identificação venceu.
-    Confirme a inscrição e o CPF para continuar pesquisando.`, "aviso-motor");
+  notaPortao(`${icone("relogio")}Sua identificação venceu.
+    Confirme a inscrição e o CPF para continuar pesquisando.`, "");
 }
 
-function notaPortao(html, classe = "aviso-motor") {
-  $("erro-identificacao").innerHTML = `<div class="${classe}">${html}</div>`;
+function notaPortao(html, tipo = "aviso-erro") {
+  const alvo = $("erro-identificacao");
+  alvo.innerHTML = "";
+  alvo.appendChild(caixaDeAviso(html, tipo));
 }
 
 async function tentarIdentificar(e) {
@@ -696,7 +711,17 @@ async function tentarIdentificar(e) {
   const cpf = $("cpf").value.trim();
   const seccional = $("seccional").value;
   const nome = $("nome-advogado").value.trim();
-  if (!inscricao || !cpf) return;
+  // A carteira é `novalidate` (o balão do navegador não combina com ela): o
+  // campo vazio é dito aqui, e o foco vai para ele.
+  if (!inscricao || !cpf) {
+    const falta = !inscricao ? "inscricao" : "cpf";
+    notaPortao(`${icone("erro")}Preencha ${!inscricao ? "a inscrição" : "o CPF"} para entrar.`);
+    $(falta).setAttribute("aria-invalid", "true");
+    $(falta).focus();
+    return;
+  }
+  $("inscricao").removeAttribute("aria-invalid");
+  $("cpf").removeAttribute("aria-invalid");
 
   botao.disabled = true;
   $("erro-identificacao").innerHTML = "";
@@ -705,7 +730,7 @@ async function tentarIdentificar(e) {
     switch (r.veredito) {
       case "valido":
         // Abre e pronto. Nada é gravado: a próxima visita pergunta de novo.
-        abrirBusca();
+        await abrirBusca();
         // Os últimos acórdãos só agora: antes da porta eles não vinham.
         if (lista.dataset.estado === "inicial" || lista.dataset.estado === "vazio") carregarRecentes();
         // O convite vem DEPOIS de abrir a busca, não no lugar dela: quem
@@ -717,17 +742,17 @@ async function tentarIdentificar(e) {
       case "cpf_nao_confere":
         // Dito com todas as letras, e não como "não consta": quem errou um
         // dígito do próprio CPF procuraria erro no número da OAB.
-        notaPortao(`<i class="fas fa-times-circle me-1"></i> O <strong>CPF não
+        notaPortao(`${icone("erro")}O <strong>CPF não
           confere</strong> com a inscrição <strong>${esc(r.inscricao ?? inscricao)}</strong>
           na base da OAB/${esc(r.seccional ?? seccional)}. Confira os dois números.`);
         return;
       case "nao_encontrado":
-        notaPortao(`<i class="fas fa-times-circle me-1"></i> A inscrição
+        notaPortao(`${icone("erro")}A inscrição
           <strong>${esc(r.inscricao ?? inscricao)}</strong> não consta da base da
           OAB/${esc(r.seccional ?? seccional)}. Confira o número e tente de novo.`);
         return;
       default:
-        notaPortao('<i class="fas fa-times-circle me-1"></i> Informe um número de inscrição válido — somente números.');
+        notaPortao(`${icone("erro")}Informe um número de inscrição válido — somente números.`);
         return;
     }
   } catch (err) {
@@ -740,24 +765,24 @@ async function tentarIdentificar(e) {
       // ES. Não é erro de quem digitou, e não abre a porta: liberar sem
       // conferir transformaria essas 28 em números que entram com qualquer
       // CPF, e a inscrição é dado público.
-      notaPortao(`<i class="fas fa-circle-info me-1"></i> A base da OAB/ES não tem
+      notaPortao(`${icone("info")}A base da OAB/ES não tem
         o CPF vinculado a esta inscrição, então não conseguimos conferir os dois
         juntos. <a href="/suporte">Fale com o suporte</a> para liberar seu acesso.`);
     } else if (err instanceof ErroApi && err.status === 422) {
-      notaPortao(`<i class="fas fa-circle-info me-1"></i> Só conseguimos conferir
+      notaPortao(`${icone("info")}Só conseguimos conferir
         inscrições da seccional do Espírito Santo. Se a sua é de outra seccional,
         fale com a OAB/ES.`);
     } else if (err instanceof ErroApi && err.status === 429) {
-      notaPortao(`<i class="fas fa-hourglass-half me-1"></i> Muitas tentativas
+      notaPortao(`${icone("relogio")}Muitas tentativas
         seguidas deste dispositivo. Espere alguns minutos e tente de novo.`);
     } else if (err instanceof ErroApi && err.status === 400) {
       // A API diz QUAL campo caiu; repetir isso é a diferença entre corrigir
       // em um toque e conferir os dois campos no escuro.
       notaPortao(err.campo === "cpf"
-        ? '<i class="fas fa-times-circle me-1"></i> <strong>CPF inválido.</strong> Confira os números digitados.'
-        : '<i class="fas fa-times-circle me-1"></i> Informe um número de inscrição válido — somente números.');
+        ? `${icone("erro")}<strong>CPF inválido.</strong> Confira os números digitados.`
+        : `${icone("erro")}Informe um número de inscrição válido — somente números.`);
     } else {
-      notaPortao('<i class="fas fa-plug me-1"></i> Não foi possível conferir a inscrição agora. Tente de novo em instantes.');
+      notaPortao(`${icone("desligado")}Não foi possível conferir a inscrição agora. Tente de novo em instantes.`);
     }
   } finally {
     botao.disabled = false;
@@ -807,23 +832,34 @@ $("form-identificacao").addEventListener("submit", tentarIdentificar);
 const vista = $("vista-acordao");
 const embutido = $("acordao-embutido");
 
+/** O item que abriu o acórdão: ao voltar, o foco volta a ele. */
+let ultimoAberto = null;
+
 function mostrarBusca() {
   vista.hidden = true;
   $("tudo-da-busca").hidden = false;
   embutido.innerHTML = "";
   document.title = TITULO_BUSCA;
+  const volta = ultimoAberto && lista.querySelector(`a[data-acao="teor"][data-id="${CSS.escape(ultimoAberto)}"]`);
+  if (volta) {
+    volta.focus({ preventScroll: true });
+    volta.closest(".item")?.scrollIntoView({ block: "center" });
+  }
 }
 
 async function mostrarAcordao(id) {
   $("tudo-da-busca").hidden = true;
   vista.hidden = false;
-  embutido.innerHTML = `<div class="text-center py-5">
-    <span class="spinner-border spinner-border-sm me-2"></span>Carregando o acórdão…</div>`;
+  vista.classList.remove("entrando");
+  void vista.offsetWidth;
+  vista.classList.add("entrando");
+  embutido.innerHTML = `<p class="carregando-linha" role="status"><span class="giro" aria-hidden="true"></span>Carregando o acórdão…</p>`;
   window.scrollTo({ top: 0, behavior: "instant" });
   try {
     const d = await acordaoApi(id);
     // `false` no título: a aba continua sendo a da busca, que está viva atrás.
     montarAcordao(embutido, d, d.recurso_rotulo ?? "", false);
+    embutido.querySelector(".numero-acordao")?.focus({ preventScroll: true });
   } catch (e) {
     erroAcordao(embutido,
       e instanceof ErroApi && e.status === 404 ? "Acórdão não encontrado"
@@ -844,6 +880,7 @@ document.addEventListener("click", (e) => {
   if (!a || !a.getAttribute("href")?.startsWith("/acordao/")) return;
   e.preventDefault();
   const id = a.getAttribute("href").slice("/acordao/".length);
+  ultimoAberto = a.dataset.id ?? null;
   history.pushState({ acordao: id }, "", a.getAttribute("href"));
   mostrarAcordao(id);
 });
@@ -881,11 +918,11 @@ async function iniciar() {
   } catch {
     // Sem a lista não há busca possível: `recurso` é obrigatório no contrato.
     // Melhor dizer isso do que deixar um seletor vazio parecendo escolha.
-    nota('<i class="fas fa-plug me-1"></i> O serviço de jurisprudência está indisponível no momento.');
+    nota(`${icone("desligado")}O serviço de jurisprudência está indisponível no momento.`);
     return;
   }
   if (!sel.options.length) {
-    nota('<i class="fas fa-plug me-1"></i> O serviço de jurisprudência não devolveu nenhum tipo de recurso.');
+    nota(`${icone("desligado")}O serviço de jurisprudência não devolveu nenhum tipo de recurso.`);
     return;
   }
   aplicarBusca();
