@@ -134,6 +134,7 @@
 .oabj .marca-oab span::before{content:"";position:absolute;left:0;right:0;top:-4px;height:2px;border-radius:2px;
   background:linear-gradient(90deg,#1F5BB5 0 33.3%,var(--fio-forte) 33.3% 66.6%,#E58CA0 66.6%)}
 :root[data-tema="escuro"] .oabj .marca-oab img{filter:brightness(1.05)}
+.oabj .marca-jues{height:34px;width:auto;flex:none;display:block;padding-left:12px;border-left:1px solid var(--fio);box-sizing:content-box}
 .oabj .marca-titulo{display:flex;flex-direction:column;min-width:0;padding-left:12px;border-left:1px solid var(--fio)}
 .oabj .marca-titulo b{font:600 1rem/1.2 var(--serif);letter-spacing:-.005em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .oabj .marca-titulo small{font-size:.75rem;color:var(--texto-3);white-space:nowrap}
@@ -501,9 +502,15 @@
   .oabj{--g:16px}
   .oabj .topo .moldura{height:58px;gap:10px}
   .oabj .marca-titulo small{display:none}
-  .oabj .marca-titulo b{font-size:.9375rem}
+  .oabj .marca-titulo b{font-size:.8125rem;line-height:1.15;white-space:normal;overflow:visible}
   .oabj .marca-oab img{width:50px}
-  .oabj .temas button{width:28px;height:28px}
+  .oabj .marca-jues{height:29px}
+  .oabj .marca{gap:10px}
+  .oabj .marca-jues,.oabj .marca-titulo{padding-left:10px}
+  .oabj .temas button{width:26px;height:26px}
+  .oabj .temas{padding:2px}
+  .oabj .topo-acoes{gap:2px}
+  .oabj .topo-link{padding-left:6px;padding-right:6px}
   .oabj .porta-cab{text-align:left}
   .oabj .titulo-pagina{font-size:1.625rem}
   .oabj .topo-link span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
