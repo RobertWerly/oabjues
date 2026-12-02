@@ -17,11 +17,14 @@
 
 <header class="topo">
   <div class="moldura">
-    <a class="marca" href="/" aria-label="Busca de jurisprudência criminal da OAB/ES, início">
-      <span class="marca-oab"><img src="/public/logos/oab.png" alt="" width="105" height="42"><span>Espírito Santo</span></span>
-      <img class="marca-jues" src="/public/logos/jues.png" alt="JUES" width="67" height="72">
-      <span class="marca-titulo"><b>Jurisprudência criminal</b><small>OAB/ES em parceria com o JUES</small></span>
-    </a>
+    <div class="marca">
+      <a class="marca-oab" href="/" tabindex="-1" aria-hidden="true"><img src="/public/logos/oab.png" alt="" width="105" height="42"><span>Espírito Santo</span></a>
+      <a class="marca-jues" id="marca-jues" href="https://jurimetriaes.com/?utm_source=oabes&amp;utm_medium=jurisprudencia&amp;utm_campaign=topo" target="_blank" rel="noopener" aria-describedby="balao-jues">
+        <img src="/public/logos/jues.png" alt="JUES, abre em nova aba" width="67" height="72">
+        <span class="balao-jues" id="balao-jues" role="tooltip">Acesse direto no JurimetriaES e receba benefícios!</span>
+      </a>
+      <a class="marca-titulo" href="/" aria-label="Busca de jurisprudência criminal da OAB/ES, início"><b>Jurisprudência criminal</b><small>OAB/ES em parceria com o JUES</small></a>
+    </div>
     <div class="topo-acoes">
       <a class="topo-link" href="/"><span data-icone="busca"></span><span>Voltar à busca</span></a>
       <div class="temas" role="group" aria-label="Tema da página"></div>
@@ -123,7 +126,7 @@
         <p>
           Esta página <strong>não</strong> apresenta taxa de concessão, perfil decisório
           de desembargador, tese ou estatística — esses recursos são do
-          <a href="https://jurimetriabr.com" target="_blank" rel="noopener">JUES</a>.
+          <a href="https://jurimetriaes.com" target="_blank" rel="noopener">JUES</a>.
         </p>
       </section>
 </main>

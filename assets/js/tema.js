@@ -9,6 +9,7 @@
 // A primeira visita é sempre clara: é a cara da OAB, e o padrão do pedido.
 // ============================================================================
 import { hidratarIcones } from "./icones.js";
+import { JUES } from "./jues.js";
 
 const CHAVE = "oabjus-tema";
 const CHAVE_LETRA = "oabjus-letra";
@@ -79,5 +80,18 @@ export function aplicarLetra() {
   document.documentElement.style.setProperty("--letra-teor", `${letraAtual()}rem`);
 }
 
+// ── o logo do JUES no topo ────────────────────────────────────────────────
+// O endereço sai de jues.js (o do HTML é só o de quem está sem JavaScript), e
+// o balão aparece sozinho por alguns segundos ao abrir a página, para quem
+// nunca passaria o mouse no logo saber que ele leva ao JUES.
+export function ligarMarcaJues() {
+  const a = document.getElementById("marca-jues");
+  if (!a) return;
+  a.href = JUES.site("topo");
+  setTimeout(() => a.classList.add("mostrando"), 900);
+  setTimeout(() => a.classList.remove("mostrando"), 6500);
+}
+
 ligarTemas();
 aplicarLetra();
+ligarMarcaJues();

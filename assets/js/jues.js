@@ -6,12 +6,12 @@
 // própria URL, no dia em que o domínio mudar duas continuam certas e uma vira
 // link morto — e ninguém percebe, porque link morto não dá erro de build.
 //
-// O domínio é `jurimetriabr.com`: MEDIDO, `jurimetriaes.com` responde 302 para
-// ele. Apontar para o que redireciona custa um salto a mais em cada clique e
-// perde a UTM em alguns navegadores.
+// O domínio é `jurimetriaes.com`: MEDIDO em 02/12/2026, `jurimetriabr.com`
+// responde 301 para ele (antes era o contrário). Apontar para o que redireciona
+// custa um salto a mais em cada clique e perde a UTM em alguns navegadores.
 // ============================================================================
 
-const BASE = "https://jurimetriabr.com";
+const BASE = "https://jurimetriaes.com";
 
 /** De onde veio o clique. Sem isso o JUES vê um cadastro e não sabe que ele
  *  nasceu na OAB — e a parceria fica sem número para mostrar. */
