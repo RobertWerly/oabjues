@@ -18,6 +18,41 @@ import { JUES as JUES_MOD } from "./jues.js";
 import { esc, limparEspacos, dataBr, classeDistintivo } from "./formato.js";
 import { icone } from "./icones.js";
 import { mudarLetra } from "./tema.js";
+import { boneco, AGENTES, NOMES } from "./bonecos.js";
+
+// ── o MCP no fim do acórdão ────────────────────────────────────────────────
+// Um bonequinho espia de baixo da borda quando o cartão entra na tela e diz
+// que lê o acórdão. O agente muda de acórdão para acórdão (pelo id), para não
+// ser sempre o mesmo.
+function cartaoMcp(chave) {
+  let h = 0;
+  for (const c of String(chave)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const quem = AGENTES[h % AGENTES.length];
+  return `
+    <aside class="mcp-espia" aria-labelledby="mcp-espia-titulo">
+      <div class="mcp-espia-palco" aria-hidden="true">
+        <span class="mcp-fala">Deixa que eu leio!</span>
+        <span class="mcp-chao"></span>
+        ${boneco(quem, "mcp-espia-boneco")}
+        <span class="mcp-nome mcp-espia-nome nome-${quem}">${NOMES[quem]}</span>
+      </div>
+      <div class="mcp-espia-texto">
+        <strong id="mcp-espia-titulo">Seu agente lê o acórdão por você.</strong>
+        <span>Com o MCP do JUES, peça ao Claude, ao ChatGPT, ao Grok ou ao Gemini: ele acha, lê e resume.</span>
+        <a class="botao mcp-cta botao-pequeno" href="https://jurimetriaes.com/mcp-agentes?utm_source=oabes&amp;utm_medium=jurisprudencia&amp;utm_campaign=mcp-acordao" target="_blank" rel="noopener">Conectar meu agente ${icone("externo")}</a>
+      </div>
+    </aside>`;
+}
+
+function ligarEspia(alvo) {
+  const el = alvo.querySelector(".mcp-espia");
+  if (!el) return;
+  if (!("IntersectionObserver" in window)) { el.classList.add("visto"); return; }
+  const io = new IntersectionObserver((es) => {
+    if (es.some((e) => e.isIntersecting)) { el.classList.add("visto"); io.disconnect(); }
+  }, { threshold: 0.6 });
+  io.observe(el);
+}
 
 const JUES = JUES_MOD.site("acordao");
 
@@ -87,6 +122,7 @@ export function montarAcordao(alvo, d, rotuloRecurso = "", comTitulo = true) {
           ${texto
             ? `<pre class="teor" id="teor"></pre>`
             : `<p class="teor-vazio">Texto integral não disponível: o acórdão não está no índice de jurisprudência do tribunal.</p>`}
+          ${cartaoMcp(d.id ?? d.numero ?? "")}
         </div>
 
         <div id="painel-resumida" role="tabpanel" aria-labelledby="aba-resumida" hidden>
@@ -104,6 +140,7 @@ export function montarAcordao(alvo, d, rotuloRecurso = "", comTitulo = true) {
   // e um "<" no meio dele não pode virar marcação.
   const pre = q("teor");
   if (pre) pre.textContent = texto;
+  ligarEspia(alvo);
 
   // ── copiar ──────────────────────────────────────────────────────────────
   async function copiar(botao, valor, rotulo) {

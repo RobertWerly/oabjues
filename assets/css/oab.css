@@ -569,16 +569,33 @@
    À esquerda, um palquinho de noite em azul OAB: os quatro blocos do logo do
    JUES (J U E S) e, em cima de cada um, o bonequinho de um agente. Eles pulam
    um de cada vez, e o bloco afunda um tiquinho quando o boneco aterrissa. */
-.oabj .mcp-card{width:100%;max-width:560px;margin-bottom:18px;display:grid;grid-template-columns:232px 1fr;overflow:hidden;
+.oabj .mcp-card{width:100%;max-width:560px;margin-bottom:18px;display:grid;grid-template-columns:244px 1fr;overflow:hidden;
   border:1px solid var(--fio);border-radius:18px;background:var(--fundo);box-shadow:0 1px 2px rgba(16,24,40,.04),0 10px 28px -18px rgba(11,61,115,.35)}
-.oabj .mcp-palco{position:relative;display:flex;align-items:flex-end;justify-content:center;min-height:168px;padding:18px 12px 16px;
+.oabj .mcp-palco{position:relative;display:flex;align-items:flex-end;justify-content:center;min-height:168px;padding:14px 12px 16px;
   background:linear-gradient(180deg,#0B3D73 0%,#12305C 100%);overflow:hidden}
 .oabj .mcp-estrelas{position:absolute;top:18px;left:22px;width:2px;height:2px;background:#fff;opacity:.85;
   box-shadow:28px 12px #fff,64px -4px rgba(255,255,255,.6),102px 18px #fff,140px 2px rgba(255,255,255,.7),176px 22px #fff,
     16px 44px rgba(255,255,255,.5),158px 50px rgba(255,255,255,.55),88px 36px rgba(255,255,255,.4);animation:oabj-brilha 3.6s ease-in-out infinite}
-.oabj .mcp-blocos{position:relative;display:flex;align-items:flex-end;gap:6px}
-.oabj .mcp-blocos::after{content:"";position:absolute;left:-14px;right:-14px;bottom:-16px;height:10px;background:rgba(0,0,0,.22);border-radius:50%}
+.oabj .mcp-blocos{position:relative;display:flex;align-items:flex-end;gap:9px}
+/* o chão nas faixas da bandeira do ES, como na página do MCP */
+.oabj .mcp-chao{z-index:2;position:absolute;left:0;right:0;bottom:0;height:9px;background:linear-gradient(180deg,#1F5BB5 0 3px,#fff 3px 6px,#E58CA0 6px 9px)}
 .oabj .mcp-coluna{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;width:46px}
+.oabj .mcp-coluna{position:relative}
+.oabj .mcp-palco .mcp-nome{font-size:.59375rem;letter-spacing:.02em}
+.oabj .mcp-pula{animation:mcp-salto 3.2s cubic-bezier(.3,.7,.4,1) infinite}
+.oabj .mcp-pula .mcp-boneco{animation-name:mcp-amassa}
+.oabj .mcp-oi{position:relative;margin-bottom:5px;padding:3px 7px;border-radius:8px;background:#F1F0EC;color:#0B0E15;font:600 .6875rem/1 var(--sans);white-space:nowrap;
+  opacity:0;animation:mcp-diz 3.2s ease-out infinite}
+.oabj .mcp-oi::after{content:"";position:absolute;left:50%;top:100%;margin-left:-4px;border:4px solid transparent;border-top-color:#F1F0EC}
+@keyframes mcp-salto{0%,8%,19%,100%{transform:translateY(0)}10%{transform:translateY(-22px)}14%{transform:translateY(-28px)}}
+@keyframes mcp-amassa{0%,8%,23%,100%{transform:scale(1,1)}3%{transform:scale(1.08,.88)}10%{transform:scale(.94,1.08)}14%{transform:scale(1,1)}19%{transform:scale(1.1,.86)}}
+@keyframes mcp-diz{0%,7%,30%,100%{opacity:0}11%,25%{opacity:1}}
+.oabj .mcp-nome{display:block;margin-bottom:4px;font:500 .65625rem/1 var(--mono);letter-spacing:.06em;color:#C9CDD6;white-space:nowrap}
+.oabj .nome-claude{color:#E8A68C}
+.oabj .nome-gpt{color:#C9CDD6}
+.oabj .nome-grok{color:#CDB8F7}
+.oabj .nome-antigravity{color:#A8C7FF}
+.oabj .mcp-ator{display:flex;flex-direction:column;align-items:center}
 .oabj .mcp-boneco{display:block;width:40px;height:auto;margin-bottom:2px;transform-origin:50% 100%;
   animation:mcp-pulo 3.2s cubic-bezier(.3,.7,.4,1) infinite}
 .oabj .mcp-gpt{width:44px}
@@ -589,9 +606,9 @@
   animation:mcp-bate 3.2s ease-out infinite}
 .oabj .mcp-rosa{background:#F57CB7}
 .oabj .mcp-azul{background:#009BE0}
-.oabj .mcp-coluna:nth-child(2) > *{animation-delay:.8s}
-.oabj .mcp-coluna:nth-child(3) > *{animation-delay:1.6s}
-.oabj .mcp-coluna:nth-child(4) > *{animation-delay:2.4s}
+.oabj .mcp-coluna:nth-child(2) *{animation-delay:.8s}
+.oabj .mcp-coluna:nth-child(3) *{animation-delay:1.6s}
+.oabj .mcp-coluna:nth-child(4) *{animation-delay:2.4s}
 @keyframes mcp-pulo{
   0%,8%,100%{transform:translateY(0) scale(1,1)}
   3%{transform:translateY(0) scale(1.08,.88)}
@@ -616,9 +633,70 @@
 :root[data-tema="escuro"] .oabj .mcp-selo{color:#F59AC6}
 @media (max-width:760px){
   .oabj .mcp-card{grid-template-columns:1fr}
-  .oabj .mcp-palco{min-height:142px;padding-top:14px}
+  .oabj .mcp-palco{min-height:172px;padding-top:14px}
+  .oabj .mcp-blocos{gap:16px}
+  .oabj .mcp-palco .mcp-nome{font-size:.65625rem;letter-spacing:.04em}
   .oabj .mcp-texto{padding:16px 18px 18px}
   .oabj .mcp-cta{width:100%}
+}
+
+/* ── O MCP na busca: o desfile ──────────────────────────────────────────────
+   Uma faixa baixa no topo da busca. Na janelinha azul, os quatro bonequinhos
+   atravessam andando, um atrás do outro, com o passinho de pixel. */
+.oabj .mcp-faixa{display:flex;align-items:center;gap:16px;margin-bottom:22px;padding:8px 10px 8px 8px;border:1px solid var(--fio);
+  border-radius:16px;background:var(--fundo)}
+.oabj .mcp-desfile{position:relative;flex:none;width:196px;height:64px;border-radius:11px;overflow:hidden;
+  background:linear-gradient(180deg,#0B3D73 0%,#12305C 100%)}
+.oabj .mcp-fila{position:absolute;left:0;bottom:9px;display:flex;align-items:flex-end;gap:12px;animation:mcp-desfila 9s linear infinite}
+.oabj .mcp-fila .boneco{display:block;width:26px;height:auto;animation:mcp-passo .36s steps(1) infinite}
+.oabj .mcp-fila .boneco-gpt{width:28px}
+.oabj .mcp-fila .boneco-grok{width:34px}
+.oabj .mcp-fila .boneco-antigravity{width:23px}
+.oabj .mcp-ator:nth-child(2n) .boneco{animation-delay:.18s}
+.oabj .mcp-fila .mcp-nome{order:-1}
+@keyframes mcp-desfila{from{transform:translateX(-230px)}to{transform:translateX(206px)}}
+@keyframes mcp-passo{0%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+.oabj .mcp-faixa-texto{flex:1;min-width:0;font-size:.9375rem;color:var(--texto-2);line-height:1.4}
+.oabj .mcp-faixa-texto strong{display:block;color:var(--texto);font-weight:700}
+.oabj .mcp-faixa .mcp-cta{margin-top:0;flex:none}
+
+/* ── O MCP no acórdão: o que espia ──────────────────────────────────────────
+   No fim do texto. Quando o cartão entra na tela, um bonequinho sobe de trás
+   da borda, olha para os lados e o balão diz que ele lê. */
+.oabj .mcp-espia{display:flex;align-items:stretch;gap:0;margin-top:36px;border:1px solid var(--fio);border-radius:16px;overflow:hidden;background:var(--fundo)}
+.oabj .mcp-espia-palco{position:relative;flex:none;width:150px;min-height:136px;overflow:hidden;
+  background:radial-gradient(120% 90% at 50% 110%,#1B4F8F 0%,#0B3D73 55%,#0A2F59 100%)}
+.oabj .mcp-espia-boneco{position:absolute;left:50%;bottom:9px;height:34px;width:auto;transform:translate(-50%,140%)}
+.oabj .mcp-espia-nome{position:absolute;left:0;right:0;bottom:50px;text-align:center;opacity:0}
+.oabj .mcp-espia.visto .mcp-espia-nome{animation:mcp-fala .3s ease-out .6s forwards}
+.oabj .mcp-fala{position:absolute;left:12px;right:12px;bottom:70px;padding:6px 8px;border-radius:9px;background:#fff;color:#0B3D73;
+  font-size:.75rem;font-weight:700;text-align:center;line-height:1.2;opacity:0;transform:scale(.6);transform-origin:50% 100%}
+.oabj .mcp-fala::after{content:"";position:absolute;left:50%;bottom:-4px;width:8px;height:8px;margin-left:-4px;background:#fff;transform:rotate(45deg)}
+.oabj .mcp-espia.visto .mcp-espia-boneco{animation:mcp-sobe .7s cubic-bezier(.3,1.5,.5,1) .15s forwards,mcp-olha 3.4s ease-in-out 1.2s infinite}
+.oabj .mcp-espia.visto .mcp-fala{animation:mcp-fala .35s cubic-bezier(.3,1.6,.5,1) .85s forwards}
+@keyframes mcp-sobe{to{transform:translate(-50%,0)}}
+@keyframes mcp-olha{0%,100%{transform:translate(-50%,0) scaleX(1)}30%{transform:translate(-50%,0) scaleX(1)}35%,60%{transform:translate(-50%,0) scaleX(-1)}65%{transform:translate(-50%,-3px) scaleX(1)}70%{transform:translate(-50%,0)}}
+@keyframes mcp-fala{to{opacity:1;transform:scale(1)}}
+.oabj .mcp-espia-texto{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:18px 20px;font-size:.9375rem;color:var(--texto-2);line-height:1.45}
+.oabj .mcp-espia-texto strong{color:var(--texto);font-weight:700;font-size:1.0625rem}
+.oabj .mcp-espia-texto .mcp-cta{margin-top:10px}
+@media (max-width:760px){
+  .oabj .mcp-faixa{flex-wrap:wrap;padding:8px}
+  .oabj .mcp-desfile{width:100%;height:62px}
+  .oabj .mcp-fila .boneco{width:30px}
+  .oabj .mcp-fila .boneco-grok{width:38px}
+  .oabj .mcp-faixa-texto{flex:1 1 100%;padding:0 4px}
+  .oabj .mcp-faixa .mcp-cta{width:100%}
+  @keyframes mcp-desfila{from{transform:translateX(-230px)}to{transform:translateX(100vw)}}
+  .oabj .mcp-espia{flex-direction:column}
+  .oabj .mcp-espia-palco{width:100%;min-height:116px}
+  .oabj .mcp-fala{left:50%;right:auto;width:150px;margin-left:-75px}
+  .oabj .mcp-espia-texto .mcp-cta{width:100%}
+}
+@media (prefers-reduced-motion:reduce){
+  .oabj .mcp-fila{left:12px}
+  .oabj .mcp-espia-boneco{transform:translate(-50%,0)}
+  .oabj .mcp-fala{opacity:1;transform:none}
 }
 
 /* Movimento reduzido: nada se move. */

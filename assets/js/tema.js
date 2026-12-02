@@ -10,6 +10,7 @@
 // ============================================================================
 import { hidratarIcones } from "./icones.js";
 import { JUES } from "./jues.js";
+import { hidratarBonecos } from "./bonecos.js";
 
 const CHAVE = "oabjus-tema";
 const CHAVE_LETRA = "oabjus-letra";
@@ -92,6 +93,7 @@ export function ligarMarcaJues() {
   setTimeout(() => a.classList.remove("mostrando"), 6500);
 }
 
+hidratarBonecos();
 ligarTemas();
 aplicarLetra();
 ligarMarcaJues();
