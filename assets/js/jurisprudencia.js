@@ -58,6 +58,8 @@ function montarCamaras(camaras) {
   const lista = camaras ?? [];
   if (!lista.includes(camara)) camara = "";
   cx.innerHTML = "";
+  // No Recurso Inominado só há Turmas Recursais: o rótulo diz o que elas são.
+  $("rotulo-camara").textContent = lista.length && lista.every((c) => c.startsWith("Turma Recursal")) ? "Turma" : "Câmara";
   const botao = (valor, rotulo) => {
     const b = document.createElement("button");
     b.type = "button";
@@ -67,10 +69,11 @@ function montarCamaras(camaras) {
     cx.appendChild(b);
   };
   botao("", "Todas");
-  // "1ª Câmara Criminal" vira "1ª Câmara" no botão: a palavra "Criminal" se
-  // repete em todos e o painel inteiro já é de jurisprudência criminal. Nomes
-  // que não terminam em "Criminal" aparecem inteiros.
-  for (const c of lista) botao(c, c.replace(/ Criminal$/, ""));
+  // "1ª Câmara Criminal" vira "1ª Câmara" no botão (e "1ª Câmara Cível"
+  // também): a palavra se repete em todos e o ramo já está escolhido acima.
+  // Nomes que não terminam nela aparecem inteiros.
+  // No Recurso Inominado, «Turma Recursal - 1ª Turma» vira «1ª Turma».
+  for (const c of lista) botao(c, c.replace(/ (Criminal|Cível)$/, "").replace(/^Turma Recursal - /, ""));
 }
 
 // ── utilidades ────────────────────────────────────────────────────────────
@@ -162,7 +165,7 @@ function cartao(item, radicais, rotuloRecurso, i = 0) {
       ? `<p class="item-trecho">${grifar(trecho(item.inteiro_teor), radicais)}</p>`
       : `<p class="item-trecho sem-texto">Texto integral não disponível: o acórdão não está no índice de jurisprudência do tribunal.</p>`}
     <div class="item-pe">
-      <span class="item-relator"><b>Des. ${esc(item.magistrado ?? "não informado")}</b>, ${esc(item.camara ?? "câmara não informada")}</span>
+      <span class="item-relator"><b>${/^Turma Recursal/.test(item.camara ?? "") ? "Rel." : "Des."} ${esc(item.magistrado ?? "não informado")}</b>, ${esc(item.camara ?? "câmara não informada")}</span>
       <span class="item-acoes">
         <a class="externo" data-acao="tjes" target="_blank" rel="noopener noreferrer" title="Consulta processual no TJES">TJES ${icone("externo")}</a>
         <a class="externo" data-acao="jues" target="_blank" rel="noopener noreferrer" title="Jurimetria deste acórdão no JUES">JUES ${icone("externo")}</a>
@@ -193,18 +196,27 @@ function cartao(item, radicais, rotuloRecurso, i = 0) {
   aTeor.href = `/acordao/${encodeURIComponent(item.id)}`;
   aTeor.dataset.id = item.id;
 
+  // O card inteiro abre o acórdão (o dono, 16/12/2026): o clique em qualquer
+  // ponto dele faz o mesmo que «Ler o acórdão». Ficam de fora o que já tem
+  // ação própria (o número que copia, TJES, JUES) e o clique de quem está
+  // selecionando um trecho para copiar.
+  el.classList.add("item-clicavel");
+  el.addEventListener("click", (e) => {
+    if (e.target.closest("a, button")) return;
+    if (String(window.getSelection?.() ?? "").trim()) return;
+    aTeor.click();
+  });
+
   return el;
 }
 
 // ── busca ─────────────────────────────────────────────────────────────────
 /** Sugestões que preenchem o campo e já disparam a busca — quem chega na
  *  página em branco não sabe o que ela aceita. */
-const EXEMPLOS = [
-  "nulidade da busca domiciliar",
-  "excesso de prazo",
-  "prisão preventiva",
-  "dosimetria da pena",
-];
+const EXEMPLOS = {
+  penal: ["nulidade da busca domiciliar", "excesso de prazo", "prisão preventiva", "dosimetria da pena"],
+  civel: ["dano moral", "negativação indevida", "plano de saúde", "atraso de voo"],
+};
 
 function estadoVazio({ inicial }) {
   lista.dataset.estado = inicial ? "inicial" : "vazio";
@@ -218,7 +230,7 @@ function estadoVazio({ inicial }) {
         ? "A busca lê o inteiro teor dos acórdãos de mérito. Alguns pontos de partida:"
         : "Tente menos filtros, outro recurso ou uma destas buscas:"}</p>
       <div class="exemplos">
-        ${EXEMPLOS.map((e) => `<button type="button" data-exemplo="${esc(e)}">${esc(e)}</button>`).join("")}
+        ${EXEMPLOS[ramo].map((e) => `<button type="button" data-exemplo="${esc(e)}">${esc(e)}</button>`).join("")}
       </div>
     </div>
     <section id="recentes" class="recentes" aria-label="Últimos acórdãos"></section>`;
@@ -313,6 +325,7 @@ let janelaImplicita = 0;
 
 function montarPedido(n) {
   const p = { recurso: $("recurso").value, pagina: n };
+  if (ramo === "civel" && $("area").value) p.area = $("area").value;
   const q = $("q").value.trim();
   if (q) p.q = q;
   if (camara) p.camara = camara;
@@ -514,7 +527,10 @@ function encherMagistrados(sel, valores) {
 
   const camaras = [...new Set(lista.map((m) => m.camara).filter(Boolean))].sort();
   for (const c of camaras) grupo(c, lista.filter((m) => m.camara === c));
-  grupo("Substitutos e convocados", lista.filter((m) => !m.camara));
+  // O cível não tem a lista de titulares: ali todos vêm sem câmara, e chamá-los
+  // de convocados seria falso. Sem nenhum titular, a lista vai sem grupo.
+  if (camaras.length) grupo("Substitutos e convocados", lista.filter((m) => !m.camara));
+  else for (const m of lista) sel.add(new Option(m.nome, m.nome));
 
   if ([...sel.options].some((o) => o.value === atual)) sel.value = atual;
 }
@@ -544,16 +560,41 @@ function aplicarDesfecho(opcoes) {
  *  28 desembargadores — rolar até achar é o que isto resolve. */
 function aplicarBusca() {
   comBusca($("recurso"), { placeholder: "Buscar recurso…" });
+  comBusca($("area"), { placeholder: "Buscar área…" });
   comBusca($("assunto"), { placeholder: "Buscar assunto…" });
   comBusca($("comarca"), { placeholder: "Buscar comarca…" });
   comBusca($("magistrado"), { placeholder: "Buscar desembargador…" });
+}
+
+/**
+ * As áreas do cível (os grupos do acervo, do mais julgado ao menos). A busca
+ * cível sempre tem área, como no JUES: sem opção "Todas", e a tela já abre na
+ * primeira. A escolhida fica se o recurso novo também a tiver.
+ */
+function encherAreas(areas) {
+  const sel = $("area");
+  const atual = sel.value;
+  sel.innerHTML = "";
+  for (const a of areas ?? []) {
+    const o = new Option(a.nome, a.nome);
+    if (a.palavras) o.title = a.palavras;
+    sel.add(o);
+  }
+  if ([...sel.options].some((o) => o.value === atual)) sel.value = atual;
+  return sel.value !== atual;
 }
 
 async function carregarVocabulario() {
   // Sem isto, assunto e comarca viram caixa de texto onde qualquer valor
   // devolve zero em silêncio — a comarca se disca por id, não por nome.
   try {
-    const v = await vocabulario($("recurso").value);
+    const civel = ramo === "civel";
+    let v = await vocabulario($("recurso").value, civel && $("area").value ? { area: $("area").value } : {});
+    // A área do pedido saiu da lista (recurso novo) ou ainda não havia uma:
+    // as opções de câmara, assunto e relator têm de ser as da área que ficou.
+    if (civel && encherAreas(v.areas) && $("area").value) {
+      v = await vocabulario($("recurso").value, { area: $("area").value });
+    }
     montarCamaras(v.camara);
     encher($("assunto"), v.assunto, "Todos");
     encher($("comarca"), v.comarca, "Todas");
@@ -595,6 +636,30 @@ form.addEventListener("invalid", (e) => {
   }
 }, true);
 form.addEventListener("reset", () => setTimeout(contarFiltros));
+/** Penal ou cível: troca a lista de recursos, mostra a área e recarrega. */
+let ramo = "penal";
+const recursosPorRamo = { penal: [], civel: [] };
+function encherRecursos() {
+  const sel = $("recurso");
+  sel.innerHTML = "";
+  for (const r of recursosPorRamo[ramo]) sel.add(new Option(r.rotulo, r.id));
+}
+$("seg-ramo").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-ramo]");
+  if (!b || b.dataset.ramo === ramo || !recursosPorRamo[b.dataset.ramo].length) return;
+  ramo = b.dataset.ramo;
+  for (const x of $("seg-ramo").querySelectorAll("button")) x.setAttribute("aria-pressed", String(x === b));
+  $("campo-area").hidden = ramo !== "civel";
+  $("area").innerHTML = "";
+  camara = "";
+  encherRecursos();
+  aplicarBusca();
+  carregarVocabulario();
+  // As sugestões e a lista dos últimos são do ramo: trocam junto.
+  if (lista.dataset.estado === "inicial" || lista.dataset.estado === "vazio") estadoVazio({ inicial: lista.dataset.estado === "inicial" });
+});
+$("area").addEventListener("change", () => carregarVocabulario());
+
 $("recurso").addEventListener("change", () => {
   carregarVocabulario();
   // A lista é por recurso: trocar o recurso troca a lista.
@@ -909,8 +974,11 @@ async function iniciar() {
 
   const sel = $("recurso");
   try {
-    const { recursos, seccionais } = await vocabulario();
-    for (const r of recursos ?? []) sel.add(new Option(r.rotulo, r.id));
+    const { recursos, seccionais } = await vocabulario(null, { ramo: "todos" });
+    // `ramo` ausente é penal: a API antiga só tinha o criminal.
+    for (const r of recursos ?? []) recursosPorRamo[r.ramo === "civel" ? "civel" : "penal"].push(r);
+    if (!recursosPorRamo.civel.length) $("seg-ramo").closest(".campo-ramo").hidden = true;
+    encherRecursos();
     // Só as seccionais que a API consegue CONFERIR. Oferecer uma sem base
     // seria prometer verificação que não existe.
     encher($("seccional"), (seccionais ?? []).map((x) => ({ id: x.uf, rotulo: `${x.nome} (${x.uf})` })), "");

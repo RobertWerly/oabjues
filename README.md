@@ -1,6 +1,6 @@
 # Busca de Jurisprudência — OAB/ES
 
-Página de pesquisa de jurisprudência criminal do TJES para o site da OAB-ES,
+Página de pesquisa de jurisprudência do TJES, penal e cível, para o site da OAB-ES,
 servida pelo acervo do **JurimetriaES**.
 
 **HTML, CSS e JavaScript de navegador. Sem build, sem `npm install`.**
@@ -163,6 +163,21 @@ contagens do acervo.
 | `GET` | `/recentes/{recurso}` | os últimos acórdãos (7 dias) |
 | `GET` | `/acordao/{id}` | um acórdão, com inteiro teor |
 | `GET` | `/vocabulario?recurso={recurso}` | valores aceitos pelos filtros e as bordas do período |
+
+### O cível (16/12/2026)
+
+O cível entra nos mesmos termos do penal: os mesmos campos por acórdão, a mesma porta, a mesma cota e o mesmo teto de 200.
+
+- `GET /vocabulario?ramo=todos` devolve todos os recursos, cada um com `ramo` (`penal` ou `civel`). Sem `ramo=todos`, a
+  lista é só a penal: a página antiga, que alguém ainda tenha no portal, continua igual.
+- Recursos cíveis: Apelação Cível, Agravo de Instrumento, Recurso Inominado, Apelação / Remessa Necessária, Remessa
+  Necessária, Mandado de Segurança e Conflito de Competência.
+- No cível, a busca vai sempre numa **área** (Consumidor, Família…), como no JUES. Com recurso cível, o
+  `/vocabulario` devolve `areas: [{nome, palavras?}]`, do mais julgado ao menos e sem número. `?area=` recorta as outras
+  listas. Na `/busca`, `area` só vale com recurso cível.
+- No cível, o desembargador vem sempre com `camara: null`: não há cadastro de titulares.
+- **Para o portal:** recopie `index.html`, `assets/` e `bff/`. O BFF passou a deixar atravessar `ramo` e `area` no
+  `/vocabulario` (o PHP precisa da extensão `mbstring`, que vem em quase todo servidor).
 
 ### Limites
 

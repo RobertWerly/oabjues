@@ -169,8 +169,15 @@ export default async function handler(req, res) {
   // A query não entra na assinatura, então cada parâmetro que atravessa é
   // higienizado aqui, um a um, e nenhum outro passa.
   let destino = base.replace(/\/+$/, "") + "/" + rota;
-  if (rota === "vocabulario" && req.query?.recurso) {
-    destino += "?recurso=" + encodeURIComponent(String(req.query.recurso).replace(/[^a-z_]/g, ""));
+  if (rota === "vocabulario") {
+    // O mesmo do PHP: recurso, ramo (só "todos") e a área do cível (letras, espaço e hífen; até 120).
+    const q = new URLSearchParams();
+    if (req.query?.recurso) q.set("recurso", String(req.query.recurso).replace(/[^a-z_]/g, ""));
+    if (req.query?.ramo === "todos") q.set("ramo", "todos");
+    const area = String(req.query?.area ?? "").replace(/[^\p{L}\p{N} -]/gu, "").slice(0, 120).trim();
+    if (area) q.set("area", area);
+    const qs = q.toString().replace(/\+/g, "%20");
+    if (qs) destino += "?" + qs;
   } else if (rota.startsWith("recentes/") && req.query?.pagina) {
     destino += "?pagina=" + Math.max(1, Math.min(10, parseInt(req.query.pagina, 10) || 1));
   }

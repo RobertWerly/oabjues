@@ -121,10 +121,17 @@ $caminho = '/' . $rota;
 // A query NÃO entra na assinatura — por isso cada parâmetro que atravessa é
 // higienizado aqui, um a um, e nenhum outro passa.
 $destino = rtrim($base, '/') . '/' . $rota;
-if ($rota === 'vocabulario' && isset($_GET['recurso'])) {
-    // Só o nome do recurso atravessa, e só se parecer com um.
-    $recurso = preg_replace('/[^a-z_]/', '', (string) $_GET['recurso']);
-    $destino .= '?recurso=' . rawurlencode($recurso);
+if ($rota === 'vocabulario') {
+    // Só três parâmetros atravessam: o recurso (só se parecer com um), o ramo
+    // (só "todos") e a área do cível (letras, espaço e hífen; até 120).
+    $q = [];
+    if (isset($_GET['recurso'])) $q['recurso'] = preg_replace('/[^a-z_]/', '', (string) $_GET['recurso']);
+    if (($_GET['ramo'] ?? '') === 'todos') $q['ramo'] = 'todos';
+    if (isset($_GET['area'])) {
+        $area = trim(mb_substr(preg_replace('/[^\p{L}\p{N} \-]/u', '', (string) $_GET['area']), 0, 120));
+        if ($area !== '') $q['area'] = $area;
+    }
+    if ($q) $destino .= '?' . http_build_query($q, '', '&', PHP_QUERY_RFC3986);
 } elseif (str_starts_with($rota, 'recentes/') && isset($_GET['pagina'])) {
     $pagina = max(1, min(10, (int) $_GET['pagina']));
     $destino .= '?pagina=' . $pagina;

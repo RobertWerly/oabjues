@@ -147,9 +147,13 @@ export async function acordao(id) {
 /** Sem `recurso`, devolve só a lista de recursos — que é o que a página precisa
  *  antes de poder escolher um. Com ele, devolve o vocabulário daquele recurso
  *  (que também traz a lista, para a página não precisar de duas idas). */
-export async function vocabulario(recurso) {
-  if (DEMO) return demoVocabulario(recurso);
-  return chamar("vocabulario", recurso ? { recurso } : {});
+/** `extra`: `{ ramo: "todos" }` traz também os recursos cíveis; `{ area }` recorta o cível por área. */
+export async function vocabulario(recurso, extra = {}) {
+  if (DEMO) return demoVocabulario(recurso, extra);
+  const q = recurso ? { recurso } : {};
+  if (extra.ramo) q.ramo = extra.ramo;
+  if (extra.area) q.area = extra.area;
+  return chamar("vocabulario", q);
 }
 
 /** As últimas jurisprudências da janela que o SERVIDOR define. O intervalo de
@@ -321,14 +325,33 @@ const DEMO_RECURSOS = [
   { id: "recurso_sentido_estrito", rotulo: "Recurso em Sentido Estrito" },
   { id: "revisao_criminal", rotulo: "Revisão Criminal" },
   { id: "embargos_infringentes", rotulo: "Embargos Infringentes e de Nulidade" },
+].map((r) => ({ ...r, ramo: "penal" }));
+const DEMO_RECURSOS_CIVEIS = [
+  { id: "apelacao_civel", rotulo: "Apelação Cível", ramo: "civel" },
+  { id: "agravo_de_instrumento", rotulo: "Agravo de Instrumento", ramo: "civel" },
+  { id: "recurso_inominado_civel", rotulo: "Recurso Inominado", ramo: "civel" },
 ];
 
-async function demoVocabulario(recurso) {
+async function demoVocabulario(recurso, extra = {}) {
   await pausa(120);
   const DEMO_SECCIONAIS = [{ uf: "ES", nome: "Espírito Santo" }];
-  if (!recurso) return { recursos: DEMO_RECURSOS, seccionais: DEMO_SECCIONAIS };
+  const civel = DEMO_RECURSOS_CIVEIS.some((r) => r.id === recurso);
+  const recursos = extra.ramo === "todos" || civel ? [...DEMO_RECURSOS, ...DEMO_RECURSOS_CIVEIS] : DEMO_RECURSOS;
+  if (!recurso) return { recursos, seccionais: DEMO_SECCIONAIS };
+  // O cível de mentira: as áreas (sem número, como na API) e um relator sem câmara de titular.
+  if (civel) return {
+    recursos, seccionais: DEMO_SECCIONAIS, area: extra.area ?? null,
+    areas: [{ nome: "Consumidor", palavras: "banco, plano de saúde" }, { nome: "Família" }, { nome: "Responsabilidade civil" }],
+    desfecho: [{ id: "favoravel", rotulo: "Providos" }, { id: "desfavoravel", rotulo: "Não providos" }],
+    camara: ["1ª Câmara Cível", "2ª Câmara Cível", "3ª Câmara Cível", "4ª Câmara Cível", "Câmaras Cíveis Reunidas", "Tribunal Pleno"],
+    magistrado: [{ nome: "DESEMBARGADOR CÍVEL EXEMPLO", camara: null }, { nome: "DESEMBARGADORA CÍVEL EXEMPLO", camara: null }],
+    assunto: ["Negativação indevida", "Plano de saúde"],
+    comarca: [{ id: "vitoria", nome: "Vitória" }],
+    periodo: { min: "2024-01-01", max: "2026-12-01" },
+    ...(recurso === "recurso_inominado_civel" ? { camara: [1, 2, 3, 4, 5].map((n) => `Turma Recursal - ${n}ª Turma`) } : {}),
+  };
   return {
-    recursos: DEMO_RECURSOS,
+    recursos,
     seccionais: DEMO_SECCIONAIS,
     desfecho: [
       { id: "favoravel", rotulo: "Concedidas" },

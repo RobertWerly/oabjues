@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Busca de jurisprudência criminal — OAB-ES</title>
+<title>Busca de jurisprudência do TJES — OAB-ES</title>
 <meta name="description" content="Base oficial do Tribunal de Justiça do Espírito Santo. Consulte acórdãos criminais por termo, assunto, câmara e comarca.">
 <meta name="theme-color" content="#FFFFFF">
 <!-- O tema escolhido antes de pintar, para não piscar o claro em quem usa o
@@ -36,7 +36,7 @@
         <img src="/public/logos/jues.png" alt="JUES, abre em nova aba" width="67" height="72">
         <span class="balao-jues" id="balao-jues" role="tooltip">Acesse direto no JurimetriaES e receba benefícios!</span>
       </a>
-      <a class="marca-titulo" href="/" aria-label="Busca de jurisprudência criminal da OAB/ES, início"><b>Jurisprudência criminal</b><small>OAB/ES em parceria com o JUES</small></a>
+      <a class="marca-titulo" href="/" aria-label="Busca de jurisprudência do TJES da OAB/ES, início"><b>Jurisprudência do TJES</b><small>OAB/ES em parceria com o JUES</small></a>
     </div>
     <div class="topo-acoes">
       <a class="topo-link" href="/suporte"><span data-icone="suporte"></span><span>Suporte</span></a>
@@ -52,8 +52,8 @@
        pergunta de novo (ver jurisprudencia.js). -->
   <section class="porta moldura" id="portao" aria-labelledby="titulo-porta" hidden>
     <div class="porta-cab">
-      <h1 class="titulo-pagina" id="titulo-porta">Jurisprudência criminal do TJES</h1>
-      <p class="lead">Os acórdãos de mérito das câmaras criminais, com o inteiro teor como o tribunal publicou. Para o advogado inscrito na OAB/ES.</p>
+      <h1 class="titulo-pagina" id="titulo-porta">Jurisprudência penal e cível do TJES</h1>
+      <p class="lead">Os acórdãos de mérito das câmaras criminais e cíveis, com o inteiro teor como o tribunal publicou. Para o advogado inscrito na OAB/ES.</p>
     </div>
 
     <!-- O MCP do JUES: um cartão pequeno acima da carteira. Os bonequinhos dos
@@ -174,6 +174,18 @@
       </div>
 
       <div class="linha-filtros">
+        <!-- O ramo vem antes do recurso: no cível, a área e o recurso lado a lado, como no JUES. -->
+        <div class="campo-ramo">
+          <span class="rotulo" id="rotulo-ramo">Direito</span>
+          <div class="segmentado" id="seg-ramo" role="group" aria-labelledby="rotulo-ramo">
+            <button type="button" data-ramo="penal" aria-pressed="true">Penal</button>
+            <button type="button" data-ramo="civel" aria-pressed="false">Civil</button>
+          </div>
+        </div>
+        <div class="campo-area" id="campo-area" hidden>
+          <label class="rotulo" for="area">Área</label>
+          <select class="entrada" id="area"></select>
+        </div>
         <div class="campo-recurso">
           <label class="rotulo" for="recurso">Recurso</label>
           <select class="entrada" id="recurso" required></select>
